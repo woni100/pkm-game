@@ -1746,14 +1746,22 @@ asyncio.run(main())</textarea>
 
     function selectLobbyTab(tab) {
       lobbyTab = tab;
+      const keyMap = { cpu: 'Cpu', p2p: 'P2P', ws: 'Ws' };
       ['cpu', 'p2p', 'ws'].forEach(t => {
-        const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
-        const panel = document.getElementById('panel' + t.charAt(0).toUpperCase() + t.slice(1));
+        const suffix = keyMap[t];
+        const btn = document.getElementById('tab' + suffix);
+        const panel = document.getElementById('panel' + suffix);
+        if (!btn || !panel) return;
         btn.className = t === tab
           ? 'py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm bg-blue-600 text-white shadow'
           : 'py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-700 text-slate-300 hover:bg-slate-600';
         panel.classList.toggle('hidden', t !== tab);
-        if (t === tab) panel.classList.add('flex');
+        if (t === tab) {
+          panel.classList.add('flex');
+          if (t !== 'cpu') {
+            setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+          }
+        }
       });
     }
 
