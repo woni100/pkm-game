@@ -1842,7 +1842,7 @@ asyncio.run(main())</textarea>
       if (netMode === 'p2p' && myRole === 'guest' && currentRoomCode) {
         if (peer && !peer.destroyed) {
           try {
-            const conn = peer.connect('ptcg60-room-' + currentRoomCode, { reliable: true });
+            const conn = peer.connect('ptcg60-room-' + currentRoomCode, { reliable: true, serialization: 'json' });
             peerConn = conn;
             setupPeerHandlers(conn, true);
           } catch (e) {}
@@ -1864,6 +1864,8 @@ asyncio.run(main())</textarea>
 
     let peerGuestDeck = null;
     let guestHandshakeTimer = null;
+    let hostSyncRetryTimer = null;
+    let lastAckedVersion = 0;
 
     function createP2PRoom() {
       G = null;
@@ -1916,7 +1918,7 @@ asyncio.run(main())</textarea>
       if (peer) peer.destroy();
       peer = new Peer();
       peer.on('open', () => {
-        const conn = peer.connect('ptcg60-room-' + code, { reliable: true });
+        const conn = peer.connect('ptcg60-room-' + code, { reliable: true, serialization: 'json' });
         peerConn = conn;
         netMode = 'p2p';
         myRole = 'guest';
@@ -1939,7 +1941,14 @@ asyncio.run(main())</textarea>
         startHeartbeat();
         if (myRole === 'guest') {
           const stEl = document.getElementById('p2pGuestStatus');
-          if (stEl) stEl.textContent = '🟢 방에 연결됨! 호스트와 배틀을 준비하는 중...';
+          if (stEl) {
+            stEl.innerHTML = `
+              <div class="flex flex-col gap-1.5 mt-1">
+                <span class="text-emerald-300 font-bold">🟢 방에 연결됨! 호스트와 배틀을 준비하는 중...</span>
+                <button onclick="SFX.click(); sendNet({ type: 'REQ_SYNC' })" class="py-1.5 px-3 rounded-lg bg-slate-700 hover:bg-slate-600 text-yellow-300 font-bold text-xs">🔄 화면 다시 받기</button>
+              </div>
+            `;
+          }
           if (isReconnect && G) {
             conn.send({ type: 'REQ_SYNC' });
           } else {
@@ -1949,14 +1958,15 @@ asyncio.run(main())</textarea>
                 return;
               }
               const myDeck = getAllDecks().find(d => d.id === selectedMyDeckId) || SAMPLE_DECKS[0];
-              conn.send({ type: 'GUEST_READY', deck: myDeck });
+              // 덱 객체도 최소 정보만 전송
+              conn.send({ type: 'GUEST_READY', deck: { id: myDeck.id, name: myDeck.name, cards: myDeck.cards } });
             };
             sendReady();
             if (guestHandshakeTimer) clearInterval(guestHandshakeTimer);
             let tries = 0;
             guestHandshakeTimer = setInterval(() => {
               tries++;
-              if (G || tries >= 5) {
+              if (G || tries >= 6) {
                 clearInterval(guestHandshakeTimer);
                 guestHandshakeTimer = null;
                 return;
@@ -2053,14 +2063,18 @@ asyncio.run(main())</textarea>
       const clone = JSON.parse(JSON.stringify(state));
       const host = clone.players[0];
       const guest = clone.players[1];
-      host.hand = host.hand.map((_, i) => ({ uid: `hidden_h_${i}`, hidden: true }));
-      host.deck = host.deck.map((_, i) => ({ uid: `hidden_d0_${i}`, hidden: true }));
-      host.prizes = host.prizes.map((_, i) => ({ uid: `hidden_p0_${i}`, hidden: true }));
-      guest.deck = guest.deck.map((_, i) => ({ uid: `hidden_d1_${i}`, hidden: true }));
-      guest.prizes = guest.prizes.map((_, i) => ({ uid: `hidden_p1_${i}`, hidden: true }));
+      // 초경량 패킷: 숨김 카드들은 길이만 유지해 모바일 WebRTC MTU(16KB) 초과 방지
+      host.hand = new Array(host.hand.length).fill(0);
+      host.deck = new Array(host.deck.length).fill(0);
+      host.prizes = new Array(host.prizes.length).fill(0);
+      guest.deck = new Array(guest.deck.length).fill(0);
+      guest.prizes = new Array(guest.prizes.length).fill(0);
+      host.discard = new Array(host.discard.length).fill(0);
+      guest.discard = new Array(guest.discard.length).fill(0);
+      clone.logs = (clone.logs || []).slice(0, 15);
       if (clone.phase === 'setup') {
-        if (host.active) host.active = { uid: 'hidden_act', hidden: true };
-        host.bench = host.bench.map((_, i) => ({ uid: `hidden_b_${i}`, hidden: true }));
+        if (host.active) host.active = { hidden: true };
+        host.bench = new Array(host.bench.length).fill(0);
       }
       return clone;
     }
@@ -2068,12 +2082,27 @@ asyncio.run(main())</textarea>
     function sendSanitizedSync(sfxEvent = null) {
       if (netMode === 'cpu' || myRole !== 'host' || !G) return;
       G.stateVersion = (G.stateVersion || 0) + 1;
-      sendNet({
+      const ver = G.stateVersion;
+      const packet = {
         type: 'STATE_SYNC',
-        stateVersion: G.stateVersion,
+        stateVersion: ver,
         state: sanitizeStateForGuest(G),
         sfx: sfxEvent
-      });
+      };
+      sendNet(packet);
+
+      // 게스트가 ACK_SYNC를 보낼 때까지 자동 재전송 (최대 5회)
+      if (hostSyncRetryTimer) clearInterval(hostSyncRetryTimer);
+      let retryCount = 0;
+      hostSyncRetryTimer = setInterval(() => {
+        if (!G || lastAckedVersion >= ver || retryCount >= 5) {
+          clearInterval(hostSyncRetryTimer);
+          hostSyncRetryTimer = null;
+          return;
+        }
+        retryCount++;
+        sendNet({ ...packet, sfx: null });
+      }, 1200);
     }
 
     function playRemoteSfx(sfxEvent) {
@@ -2113,9 +2142,18 @@ asyncio.run(main())</textarea>
         return;
       }
 
+      if (msg.type === 'ACK_SYNC' && myRole === 'host') {
+        lastAckedVersion = Math.max(lastAckedVersion, msg.stateVersion || 0);
+        if (hostSyncRetryTimer && G && lastAckedVersion >= (G.stateVersion || 0)) {
+          clearInterval(hostSyncRetryTimer);
+          hostSyncRetryTimer = null;
+        }
+        return;
+      }
+
       if (msg.type === 'HOST_HELLO' && myRole === 'guest' && !G) {
         const myDeck = getAllDecks().find(d => d.id === selectedMyDeckId) || SAMPLE_DECKS[0];
-        sendNet({ type: 'GUEST_READY', deck: myDeck });
+        sendNet({ type: 'GUEST_READY', deck: { id: myDeck.id, name: myDeck.name, cards: myDeck.cards } });
         return;
       }
 
@@ -2139,6 +2177,7 @@ asyncio.run(main())</textarea>
       } else if (msg.type === 'STATE_SYNC' && myRole === 'guest') {
         if (guestHandshakeTimer) { clearInterval(guestHandshakeTimer); guestHandshakeTimer = null; }
         actionPending = false;
+        sendNet({ type: 'ACK_SYNC', stateVersion: msg.stateVersion || 0 });
         if (G && msg.stateVersion && G.stateVersion && msg.stateVersion < G.stateVersion) return;
         G = msg.state;
         showView('battle');
@@ -3957,6 +3996,8 @@ asyncio.run(main())</textarea>
     function goHomeConfirm() {
       stopHeartbeat();
       if (guestHandshakeTimer) { clearInterval(guestHandshakeTimer); guestHandshakeTimer = null; }
+      if (hostSyncRetryTimer) { clearInterval(hostSyncRetryTimer); hostSyncRetryTimer = null; }
+      lastAckedVersion = 0;
       G = null;
       clearSessionInfo();
       hideReconnectOverlay();
@@ -3969,6 +4010,8 @@ asyncio.run(main())</textarea>
     function returnToLobby() {
       stopHeartbeat();
       if (guestHandshakeTimer) { clearInterval(guestHandshakeTimer); guestHandshakeTimer = null; }
+      if (hostSyncRetryTimer) { clearInterval(hostSyncRetryTimer); hostSyncRetryTimer = null; }
+      lastAckedVersion = 0;
       G = null;
       clearSessionInfo();
       hideReconnectOverlay();
