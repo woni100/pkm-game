@@ -6,8 +6,8 @@
   <title>포켓몬 카드 배틀 60</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- PeerJS for Mode A (Serverless P2P Room Code) -->
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <!-- MQTT over WSS for Mode A (Serverless 4-Digit Room Code, 100% Mobile/Firewall Compatible) -->
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <!-- Google Fonts: Noto Sans KR -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1839,18 +1839,13 @@ asyncio.run(main())</textarea>
       if (manual) showToast('🔄 재접속 및 상태 동기화를 시도합니다...');
       updateConnBadge('reconnecting');
 
-      if (netMode === 'p2p' && myRole === 'guest' && currentRoomCode) {
-        if (peer && !peer.destroyed) {
-          try {
-            const conn = peer.connect('ptcg60-room-' + currentRoomCode, { reliable: true, serialization: 'json' });
-            peerConn = conn;
-            setupPeerHandlers(conn, true);
-          } catch (e) {}
+      if (netMode === 'p2p' && currentRoomCode) {
+        if (mqttClient && mqttClient.connected) {
+          if (myRole === 'guest') sendNet({ type: 'REQ_SYNC' });
+          else if (G) sendSanitizedSync();
         } else {
-          joinP2PRoom(currentRoomCode, true);
+          connectMqttRoom(currentRoomCode, myRole, true, 0);
         }
-      } else if (netMode === 'p2p' && myRole === 'host' && peerConn && peerConn.open) {
-        sendSanitizedSync();
       } else if (netMode === 'ws' && currentWsUrl) {
         if (!wsConn || wsConn.readyState !== 1) {
           connectWs(myRole, true);
@@ -1867,37 +1862,128 @@ asyncio.run(main())</textarea>
     let hostSyncRetryTimer = null;
     let lastAckedVersion = 0;
 
+    let mqttClient = null;
+    let mqttTopic = '';
+    const myClientId = 'p_' + Math.random().toString(36).slice(2, 10);
+    const MQTT_BROKERS = [
+      'wss://broker.emqx.io:8084/mqtt',
+      'wss://broker.hivemq.com:8884/mqtt'
+    ];
+
+    function connectMqttRoom(code, role, isReconnect = false, brokerIdx = 0) {
+      if (typeof mqtt === 'undefined') {
+        showToast('네트워크 라이브러리를 불러오지 못했습니다. 새로고침해 주세요.', true);
+        return;
+      }
+      if (mqttClient) {
+        try { mqttClient.end(true); } catch (e) {}
+        mqttClient = null;
+      }
+      currentRoomCode = code;
+      mqttTopic = `ptcg60/woni100/room/${code}`;
+      netMode = 'p2p';
+      myRole = role;
+      saveSessionInfo();
+
+      const statusEl = document.getElementById(role === 'host' ? 'p2pHostStatus' : 'p2pGuestStatus');
+      if (!isReconnect && statusEl) {
+        statusEl.textContent = role === 'host' ? '⏳ 방 생성 중...' : '⏳ 방에 연결하는 중...';
+      }
+
+      const brokerUrl = MQTT_BROKERS[brokerIdx % MQTT_BROKERS.length];
+      const client = mqtt.connect(brokerUrl, {
+        clientId: `ptcg60_${role}_${myClientId}_${Date.now().toString(36).slice(-4)}`,
+        clean: true,
+        connectTimeout: 8000,
+        reconnectPeriod: 2500
+      });
+      mqttClient = client;
+
+      client.on('connect', () => {
+        client.subscribe(mqttTopic, { qos: 0 }, (err) => {
+          if (err) {
+            if (statusEl) statusEl.textContent = '❌ 방 채널 입장 실패. 다시 시도해 주세요.';
+            return;
+          }
+          lastPongAt = Date.now();
+          updateConnBadge('connected');
+          hideReconnectOverlay();
+          startHeartbeat();
+
+          if (role === 'host') {
+            SFX.turnStart();
+            if (!G && statusEl) {
+              statusEl.innerHTML = `✅ 방 코드: <strong class="text-2xl text-yellow-300 tracking-widest ml-1">${code}</strong> (상대 대기 중)`;
+            } else if (G) {
+              sendSanitizedSync();
+            }
+          } else {
+            if (statusEl) {
+              statusEl.innerHTML = `
+                <div class="flex flex-col gap-1.5 mt-1">
+                  <span class="text-emerald-300 font-bold">🟢 방 [${code}] 연결 완료! 호스트와 배틀을 준비하는 중...</span>
+                  <button onclick="SFX.click(); sendNet({ type: 'REQ_SYNC' })" class="py-1.5 px-3 rounded-lg bg-slate-700 hover:bg-slate-600 text-yellow-300 font-bold text-xs">🔄 화면 다시 받기</button>
+                </div>
+              `;
+            }
+            if (isReconnect && G) {
+              sendNet({ type: 'REQ_SYNC' });
+            } else {
+              const sendReady = () => {
+                if (G || !mqttClient || !mqttClient.connected) {
+                  if (guestHandshakeTimer) { clearInterval(guestHandshakeTimer); guestHandshakeTimer = null; }
+                  return;
+                }
+                const myDeck = getAllDecks().find(d => d.id === selectedMyDeckId) || SAMPLE_DECKS[0];
+                sendNet({ type: 'GUEST_READY', deck: { id: myDeck.id, name: myDeck.name, cards: myDeck.cards } });
+              };
+              sendReady();
+              if (guestHandshakeTimer) clearInterval(guestHandshakeTimer);
+              let tries = 0;
+              guestHandshakeTimer = setInterval(() => {
+                tries++;
+                if (G || tries >= 8) {
+                  clearInterval(guestHandshakeTimer);
+                  guestHandshakeTimer = null;
+                  return;
+                }
+                sendReady();
+              }, 1200);
+            }
+          }
+        });
+      });
+
+      client.on('message', (topic, payloadBuf) => {
+        if (topic !== mqttTopic) return;
+        try {
+          const msg = JSON.parse(payloadBuf.toString());
+          if (msg.senderId === myClientId) return; // 자기 메시지 무시
+          handleNetMessage(msg);
+        } catch (e) {}
+      });
+
+      client.on('error', () => {
+        if (!client.connected && brokerIdx + 1 < MQTT_BROKERS.length) {
+          connectMqttRoom(code, role, isReconnect, brokerIdx + 1);
+        } else if (!isReconnect && statusEl) {
+          SFX.error();
+          statusEl.textContent = '❌ 중계 서버 연결 실패. 네트워크를 확인하고 다시 시도하세요.';
+        }
+      });
+
+      client.on('close', () => {
+        if (mqttClient !== client) return;
+        updateConnBadge('reconnecting');
+      });
+    }
+
     function createP2PRoom() {
       G = null;
       peerGuestDeck = null;
+      lastAckedVersion = 0;
       const code = String(Math.floor(1000 + Math.random() * 9000));
-      currentRoomCode = code;
-      const peerId = 'ptcg60-room-' + code;
-      document.getElementById('p2pHostStatus').innerHTML = `⏳ 방 생성 중...`;
-      if (peer) peer.destroy();
-      peer = new Peer(peerId);
-      peer.on('open', () => {
-        SFX.turnStart();
-        document.getElementById('p2pHostStatus').innerHTML = `✅ 방 코드: <strong class="text-2xl text-yellow-300 tracking-widest ml-1">${code}</strong> (상대 대기 중)`;
-      });
-      peer.on('connection', (conn) => {
-        peerConn = conn;
-        netMode = 'p2p';
-        myRole = 'host';
-        saveSessionInfo();
-        setupPeerHandlers(conn, false);
-        document.getElementById('p2pHostStatus').innerHTML = `
-          <div class="flex flex-col items-center gap-2 w-full">
-            <span class="text-emerald-300 font-bold">🟢 상대방 연결됨! 배틀을 시작하는 중...</span>
-            <button onclick="SFX.turnStart(); startHostMultiBattle()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-sm shadow">⚔️ 2인 배틀 시작하기!</button>
-          </div>
-        `;
-        showToast('상대방이 연결되었습니다!');
-      });
-      peer.on('error', (err) => {
-        SFX.error();
-        document.getElementById('p2pHostStatus').textContent = '연결 오류: ' + err.type;
-      });
+      connectMqttRoom(code, 'host', false, 0);
     }
 
     function startHostMultiBattle() {
@@ -1913,84 +1999,7 @@ asyncio.run(main())</textarea>
       const code = overrideCode || document.getElementById('p2pCodeInput').value.trim();
       if (code.length !== 4) { showToast('4자리 숫자를 입력해 주세요.', true); return; }
       if (!isReconnect) G = null;
-      currentRoomCode = code;
-      if (!isReconnect) document.getElementById('p2pGuestStatus').textContent = '⏳ 방에 연결하는 중...';
-      if (peer) peer.destroy();
-      peer = new Peer();
-      peer.on('open', () => {
-        const conn = peer.connect('ptcg60-room-' + code, { reliable: true, serialization: 'json' });
-        peerConn = conn;
-        netMode = 'p2p';
-        myRole = 'guest';
-        saveSessionInfo();
-        setupPeerHandlers(conn, isReconnect);
-      });
-      peer.on('error', () => {
-        if (!isReconnect) {
-          SFX.error();
-          document.getElementById('p2pGuestStatus').textContent = '❌ 방을 찾을 수 없습니다. 코드를 확인하세요.';
-        }
-      });
-    }
-
-    function setupPeerHandlers(conn, isReconnect = false) {
-      const onOpened = () => {
-        lastPongAt = Date.now();
-        updateConnBadge('connected');
-        hideReconnectOverlay();
-        startHeartbeat();
-        if (myRole === 'guest') {
-          const stEl = document.getElementById('p2pGuestStatus');
-          if (stEl) {
-            stEl.innerHTML = `
-              <div class="flex flex-col gap-1.5 mt-1">
-                <span class="text-emerald-300 font-bold">🟢 방에 연결됨! 호스트와 배틀을 준비하는 중...</span>
-                <button onclick="SFX.click(); sendNet({ type: 'REQ_SYNC' })" class="py-1.5 px-3 rounded-lg bg-slate-700 hover:bg-slate-600 text-yellow-300 font-bold text-xs">🔄 화면 다시 받기</button>
-              </div>
-            `;
-          }
-          if (isReconnect && G) {
-            conn.send({ type: 'REQ_SYNC' });
-          } else {
-            const sendReady = () => {
-              if (G || !peerConn || !peerConn.open) {
-                if (guestHandshakeTimer) { clearInterval(guestHandshakeTimer); guestHandshakeTimer = null; }
-                return;
-              }
-              const myDeck = getAllDecks().find(d => d.id === selectedMyDeckId) || SAMPLE_DECKS[0];
-              // 덱 객체도 최소 정보만 전송
-              conn.send({ type: 'GUEST_READY', deck: { id: myDeck.id, name: myDeck.name, cards: myDeck.cards } });
-            };
-            sendReady();
-            if (guestHandshakeTimer) clearInterval(guestHandshakeTimer);
-            let tries = 0;
-            guestHandshakeTimer = setInterval(() => {
-              tries++;
-              if (G || tries >= 6) {
-                clearInterval(guestHandshakeTimer);
-                guestHandshakeTimer = null;
-                return;
-              }
-              sendReady();
-            }, 1200);
-          }
-        } else if (myRole === 'host') {
-          if (G) sendSanitizedSync();
-          else conn.send({ type: 'HOST_HELLO' });
-        }
-      };
-
-      if (conn.open) onOpened();
-      else conn.on('open', onOpened);
-
-      conn.on('data', (msg) => handleNetMessage(msg));
-      conn.on('close', () => {
-        if (guestHandshakeTimer) { clearInterval(guestHandshakeTimer); guestHandshakeTimer = null; }
-        updateConnBadge('disconnected');
-        if (G && G.phase !== 'gameover') {
-          showReconnectOverlay('상대방과의 연결이 끊어졌습니다. 재접속을 시도해 주세요.');
-        }
-      });
+      connectMqttRoom(code, 'guest', isReconnect, 0);
     }
 
     function connectWs(role, isReconnect = false) {
@@ -2051,8 +2060,8 @@ asyncio.run(main())</textarea>
     }
 
     function sendNet(msg) {
-      if (netMode === 'p2p' && peerConn && peerConn.open) {
-        peerConn.send(msg);
+      if (netMode === 'p2p' && mqttClient && mqttClient.connected && mqttTopic) {
+        mqttClient.publish(mqttTopic, JSON.stringify({ ...msg, senderId: myClientId }), { qos: 0 });
       } else if (netMode === 'ws' && wsConn && wsConn.readyState === 1) {
         const room = currentRoomCode || document.getElementById('wsRoomInput').value.trim() || '1234';
         wsConn.send(JSON.stringify({ ...msg, room }));
@@ -3997,6 +4006,7 @@ asyncio.run(main())</textarea>
       stopHeartbeat();
       if (guestHandshakeTimer) { clearInterval(guestHandshakeTimer); guestHandshakeTimer = null; }
       if (hostSyncRetryTimer) { clearInterval(hostSyncRetryTimer); hostSyncRetryTimer = null; }
+      if (mqttClient) { try { mqttClient.end(true); } catch (e) {} mqttClient = null; }
       lastAckedVersion = 0;
       G = null;
       clearSessionInfo();
@@ -4011,6 +4021,7 @@ asyncio.run(main())</textarea>
       stopHeartbeat();
       if (guestHandshakeTimer) { clearInterval(guestHandshakeTimer); guestHandshakeTimer = null; }
       if (hostSyncRetryTimer) { clearInterval(hostSyncRetryTimer); hostSyncRetryTimer = null; }
+      if (mqttClient) { try { mqttClient.end(true); } catch (e) {} mqttClient = null; }
       lastAckedVersion = 0;
       G = null;
       clearSessionInfo();
