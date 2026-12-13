@@ -34,7 +34,9 @@
           "dmg": 30,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv03/001/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv03/001/high.webp"
     },
     "charmeleon": {
       "id": "charmeleon",
@@ -60,7 +62,9 @@
           "dmg": 60,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10.5b/001/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10.5b/001/high.webp"
     },
     "charizard_ex": {
       "id": "charizard_ex",
@@ -99,7 +103,9 @@
             "perPrize": 30
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10/003/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10/003/high.webp"
     },
     "ponyta": {
       "id": "ponyta",
@@ -123,7 +129,9 @@
           "dmg": 20,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/svp/012/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/svp/012/high.webp"
     },
     "rapidash": {
       "id": "rapidash",
@@ -154,7 +162,9 @@
             "coin": false
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv06.5/006/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv06.5/006/high.webp"
     },
     "torkoal": {
       "id": "torkoal",
@@ -179,7 +189,9 @@
           "dmg": 80,
           "desc": "높은 HP로 버티는 탱커"
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv09/025/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv09/025/high.webp"
     },
     "pikachu": {
       "id": "pikachu",
@@ -212,7 +224,9 @@
           "dmg": 40,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv07/004/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv07/004/high.webp"
     },
     "raichu": {
       "id": "raichu",
@@ -243,7 +257,9 @@
             "coin": true
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04.5/009/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04.5/009/high.webp"
     },
     "pikachu_ex": {
       "id": "pikachu_ex",
@@ -278,7 +294,9 @@
           "dmg": 210,
           "desc": "강력한 번개 일격!"
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv09/024/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv09/024/high.webp"
     },
     "magnemite": {
       "id": "magnemite",
@@ -302,7 +320,9 @@
           "dmg": 20,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv08/010/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv08/010/high.webp"
     },
     "magneton": {
       "id": "magneton",
@@ -328,7 +348,9 @@
           "dmg": 50,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv03/003/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv03/003/high.webp"
     },
     "magnezone": {
       "id": "magnezone",
@@ -355,7 +377,9 @@
           "dmg": 130,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv08/060/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv08/060/high.webp"
     },
     "pachirisu": {
       "id": "pachirisu",
@@ -383,7 +407,9 @@
             "count": 2
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv01/068/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv01/068/high.webp"
     },
     "squirtle": {
       "id": "squirtle",
@@ -407,7 +433,9 @@
           "dmg": 20,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10/001/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10/001/high.webp"
     },
     "wartortle": {
       "id": "wartortle",
@@ -433,7 +461,9 @@
           "dmg": 60,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04/001/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04/001/high.webp"
     },
     "blastoise_ex": {
       "id": "blastoise_ex",
@@ -470,7 +500,9 @@
           "dmg": 220,
           "desc": "초강력 물 공격!"
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10/003/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10/003/high.webp"
     },
     "lapras": {
       "id": "lapras",
@@ -495,7 +527,9 @@
           "dmg": 70,
           "desc": "높은 HP의 기본 포켓몬"
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04.5/016/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04.5/016/high.webp"
     },
     "staryu": {
       "id": "staryu",
@@ -519,7 +553,9 @@
           "dmg": 20,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10/046/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10/046/high.webp"
     },
     "starmie": {
       "id": "starmie",
@@ -550,7 +586,9 @@
             "coin": false
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10/047/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10/047/high.webp"
     },
     "bulbasaur": {
       "id": "bulbasaur",
@@ -574,7 +612,9 @@
           "dmg": 20,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv05/001/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv05/001/high.webp"
     },
     "ivysaur": {
       "id": "ivysaur",
@@ -600,7 +640,9 @@
           "dmg": 60,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv05/001/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv05/001/high.webp"
     },
     "venusaur_ex": {
       "id": "venusaur_ex",
@@ -646,7 +688,9 @@
             "amount": 60
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv07/001/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv07/001/high.webp"
     },
     "scyther": {
       "id": "scyther",
@@ -671,7 +715,9 @@
           "dmg": 50,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv05/001/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv05/001/high.webp"
     },
     "oddish": {
       "id": "oddish",
@@ -695,7 +741,9 @@
           "dmg": 20,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv03/001/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv03/001/high.webp"
     },
     "gloom": {
       "id": "gloom",
@@ -726,7 +774,9 @@
             "coin": false
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv03/002/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv03/002/high.webp"
     },
     "mewtwo_ex": {
       "id": "mewtwo_ex",
@@ -761,7 +811,9 @@
           "dmg": 190,
           "desc": "압도적인 에스퍼 일격!"
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04/058/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04/058/high.webp"
     },
     "mew_ex": {
       "id": "mew_ex",
@@ -786,7 +838,9 @@
           "dmg": 110,
           "desc": "후퇴 비용 0! 만능 무색 에너지 공격"
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/svp/053/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/svp/053/high.webp"
     },
     "ralts": {
       "id": "ralts",
@@ -810,7 +864,9 @@
           "dmg": 20,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04.5/027/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04.5/027/high.webp"
     },
     "kirlia": {
       "id": "kirlia",
@@ -836,7 +892,9 @@
           "dmg": 50,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04.5/028/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04.5/028/high.webp"
     },
     "gardevoir": {
       "id": "gardevoir",
@@ -863,7 +921,9 @@
           "dmg": 120,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/swsh/swsh3.5/16/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/swsh/swsh3.5/16/high.webp"
     },
     "clefairy": {
       "id": "clefairy",
@@ -891,7 +951,9 @@
             "count": 2
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv02/007/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv02/007/high.webp"
     },
     "eevee": {
       "id": "eevee",
@@ -915,7 +977,9 @@
           "dmg": 20,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/svp/043/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/svp/043/high.webp"
     },
     "snorlax": {
       "id": "snorlax",
@@ -941,7 +1005,9 @@
           "dmg": 110,
           "desc": "어느 덱에나 넣을 수 있는 무색 탱커"
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/svp/051/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/svp/051/high.webp"
     },
     "nest_ball": {
       "id": "nest_ball",
@@ -949,7 +1015,9 @@
       "category": "trainer",
       "subType": "item",
       "icon": "🟢",
-      "desc": "덱에서 기본 포켓몬 1장을 골라 벤치에 낸다."
+      "desc": "덱에서 기본 포켓몬 1장을 골라 벤치에 낸다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04.5/084/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04.5/084/high.webp"
     },
     "ultra_ball": {
       "id": "ultra_ball",
@@ -957,7 +1025,9 @@
       "category": "trainer",
       "subType": "item",
       "icon": "🟡",
-      "desc": "덱에서 원하는 포켓몬(진화 포함) 1장을 패로 가져온다."
+      "desc": "덱에서 원하는 포켓몬(진화 포함) 1장을 패로 가져온다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04.5/091/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04.5/091/high.webp"
     },
     "rare_candy": {
       "id": "rare_candy",
@@ -965,7 +1035,9 @@
       "category": "trainer",
       "subType": "item",
       "icon": "🍬",
-      "desc": "기본 포켓몬을 1진화를 건너뛰고 2진화 포켓몬으로 바로 진화시킨다."
+      "desc": "기본 포켓몬을 1진화를 건너뛰고 2진화 포켓몬으로 바로 진화시킨다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04.5/089/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04.5/089/high.webp"
     },
     "electric_gen": {
       "id": "electric_gen",
@@ -973,7 +1045,9 @@
       "category": "trainer",
       "subType": "item",
       "icon": "⚡",
-      "desc": "덱 위 5장에서 번개 에너지를 최대 2장 찾아 벤치 포켓몬에게 붙인다."
+      "desc": "덱 위 5장에서 번개 에너지를 최대 2장 찾아 벤치 포켓몬에게 붙인다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04.5/079/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04.5/079/high.webp"
     },
     "potion": {
       "id": "potion",
@@ -981,7 +1055,9 @@
       "category": "trainer",
       "subType": "item",
       "icon": "🧪",
-      "desc": "내 배틀 포켓몬의 HP를 40 회복한다."
+      "desc": "내 배틀 포켓몬의 HP를 40 회복한다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv09/158/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv09/158/high.webp"
     },
     "switch_card": {
       "id": "switch_card",
@@ -989,7 +1065,9 @@
       "category": "trainer",
       "subType": "item",
       "icon": "🔄",
-      "desc": "내 배틀 포켓몬과 벤치 포켓몬을 에너지 소모 없이 교체한다."
+      "desc": "내 배틀 포켓몬과 벤치 포켓몬을 에너지 소모 없이 교체한다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv01/173/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv01/173/high.webp"
     },
     "energy_retrieval": {
       "id": "energy_retrieval",
@@ -997,7 +1075,9 @@
       "category": "trainer",
       "subType": "item",
       "icon": "♻️",
-      "desc": "트래쉬에서 기본 에너지를 최대 2장 패로 가져온다."
+      "desc": "트래쉬에서 기본 에너지를 최대 2장 패로 가져온다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10.5w/082/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10.5w/082/high.webp"
     },
     "great_ball": {
       "id": "great_ball",
@@ -1005,7 +1085,9 @@
       "category": "trainer",
       "subType": "item",
       "icon": "🔵",
-      "desc": "덱 위 7장에서 포켓몬 1장을 골라 패로 가져온다."
+      "desc": "덱 위 7장에서 포켓몬 1장을 골라 패로 가져온다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10/175/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10/175/high.webp"
     },
     "big_charm": {
       "id": "big_charm",
@@ -1013,7 +1095,9 @@
       "category": "trainer",
       "subType": "item",
       "icon": "🛡️",
-      "desc": "내 배틀 포켓몬의 최대 HP와 현재 HP를 +30 올려준다."
+      "desc": "내 배틀 포켓몬의 최대 HP와 현재 HP를 +30 올려준다.",
+      "realImageLow": "https://assets.tcgdex.net/en/swsh/swsh1/158/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/swsh/swsh1/158/high.webp"
     },
     "pokemon_catcher": {
       "id": "pokemon_catcher",
@@ -1021,7 +1105,9 @@
       "category": "trainer",
       "subType": "item",
       "icon": "🎯",
-      "desc": "코인을 던져 앞면이면 상대 벤치 포켓몬을 배틀필드로 부른다."
+      "desc": "코인을 던져 앞면이면 상대 벤치 포켓몬을 배틀필드로 부른다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv01/187/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv01/187/high.webp"
     },
     "prof_research": {
       "id": "prof_research",
@@ -1029,7 +1115,9 @@
       "category": "trainer",
       "subType": "supporter",
       "icon": "👨‍🔬",
-      "desc": "내 손패를 모두 버리고 덱에서 7장 뽑는다."
+      "desc": "내 손패를 모두 버리고 덱에서 7장 뽑는다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10.5b/085/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10.5b/085/high.webp"
     },
     "nemona": {
       "id": "nemona",
@@ -1037,7 +1125,9 @@
       "category": "trainer",
       "subType": "supporter",
       "icon": "👧",
-      "desc": "덱에서 카드를 3장 뽑는다."
+      "desc": "덱에서 카드를 3장 뽑는다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04.5/082/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04.5/082/high.webp"
     },
     "boss_orders": {
       "id": "boss_orders",
@@ -1045,7 +1135,9 @@
       "category": "trainer",
       "subType": "supporter",
       "icon": "🕶️",
-      "desc": "상대 벤치 포켓몬 1마리를 골라 배틀필드로 끌어낸다."
+      "desc": "상대 벤치 포켓몬 1마리를 골라 배틀필드로 끌어낸다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv02/172/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv02/172/high.webp"
     },
     "judge": {
       "id": "judge",
@@ -1053,7 +1145,9 @@
       "category": "trainer",
       "subType": "supporter",
       "icon": "⚖️",
-      "desc": "서로 손패를 덱에 섞고 각각 4장씩 다시 뽑는다."
+      "desc": "서로 손패를 덱에 섞고 각각 4장씩 다시 뽑는다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10/167/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10/167/high.webp"
     },
     "magma_basin": {
       "id": "magma_basin",
@@ -1061,7 +1155,9 @@
       "category": "trainer",
       "subType": "stadium",
       "icon": "🌋",
-      "desc": "불꽃 포켓몬이 주는 기술 대미지가 +20 된다."
+      "desc": "불꽃 포켓몬이 주는 기술 대미지가 +20 된다.",
+      "realImageLow": "https://assets.tcgdex.net/en/swsh/swsh9/144/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/swsh/swsh9/144/high.webp"
     },
     "beach_court": {
       "id": "beach_court",
@@ -1069,7 +1165,9 @@
       "category": "trainer",
       "subType": "stadium",
       "icon": "🏖️",
-      "desc": "서로의 기본 포켓몬의 후퇴 비용이 1개 줄어든다."
+      "desc": "서로의 기본 포켓몬의 후퇴 비용이 1개 줄어든다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv01/167/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv01/167/high.webp"
     },
     "energy_fire": {
       "id": "energy_fire",
@@ -1077,7 +1175,9 @@
       "category": "energy",
       "energyType": "fire",
       "icon": "🔥",
-      "desc": "포켓몬에게 불꽃 에너지 1개를 붙인다."
+      "desc": "포켓몬에게 불꽃 에너지 1개를 붙인다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv03/230/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv03/230/high.webp"
     },
     "energy_lightning": {
       "id": "energy_lightning",
@@ -1085,7 +1185,9 @@
       "category": "energy",
       "energyType": "lightning",
       "icon": "⚡",
-      "desc": "포켓몬에게 번개 에너지 1개를 붙인다."
+      "desc": "포켓몬에게 번개 에너지 1개를 붙인다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv01/257/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv01/257/high.webp"
     },
     "energy_water": {
       "id": "energy_water",
@@ -1093,7 +1195,9 @@
       "category": "energy",
       "energyType": "water",
       "icon": "💧",
-      "desc": "포켓몬에게 물 에너지 1개를 붙인다."
+      "desc": "포켓몬에게 물 에너지 1개를 붙인다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv02/279/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv02/279/high.webp"
     },
     "energy_grass": {
       "id": "energy_grass",
@@ -1101,7 +1205,9 @@
       "category": "energy",
       "energyType": "grass",
       "icon": "🌿",
-      "desc": "포켓몬에게 풀 에너지 1개를 붙인다."
+      "desc": "포켓몬에게 풀 에너지 1개를 붙인다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv02/278/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv02/278/high.webp"
     },
     "energy_psychic": {
       "id": "energy_psychic",
@@ -1109,7 +1215,9 @@
       "category": "energy",
       "energyType": "psychic",
       "icon": "🔮",
-      "desc": "포켓몬에게 초 에너지 1개를 붙인다."
+      "desc": "포켓몬에게 초 에너지 1개를 붙인다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv03.5/207/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv03.5/207/high.webp"
     },
     "energy_fighting": {
       "id": "energy_fighting",
@@ -1117,7 +1225,9 @@
       "category": "energy",
       "energyType": "fighting",
       "icon": "🥊",
-      "desc": "포켓몬에게 격투 에너지 1개를 붙인다."
+      "desc": "포켓몬에게 격투 에너지 1개를 붙인다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv01/258/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv01/258/high.webp"
     },
     "energy_darkness": {
       "id": "energy_darkness",
@@ -1125,7 +1235,9 @@
       "category": "energy",
       "energyType": "darkness",
       "icon": "🌙",
-      "desc": "포켓몬에게 악 에너지 1개를 붙인다."
+      "desc": "포켓몬에게 악 에너지 1개를 붙인다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv06.5/098/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv06.5/098/high.webp"
     },
     "energy_metal": {
       "id": "energy_metal",
@@ -1133,7 +1245,9 @@
       "category": "energy",
       "energyType": "metal",
       "icon": "⚙️",
-      "desc": "포켓몬에게 강철 에너지 1개를 붙인다."
+      "desc": "포켓몬에게 강철 에너지 1개를 붙인다.",
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv06.5/099/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv06.5/099/high.webp"
     },
     "double_turbo": {
       "id": "double_turbo",
@@ -1142,7 +1256,9 @@
       "energyType": "colorless",
       "isDouble": true,
       "icon": "⭐⭐",
-      "desc": "무색 에너지 2개 분량으로 작용한다! (특수 에너지, 최대 4장)"
+      "desc": "무색 에너지 2개 분량으로 작용한다! (특수 에너지, 최대 4장)",
+      "realImageLow": "https://assets.tcgdex.net/en/swsh/swsh9/151/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/swsh/swsh9/151/high.webp"
     },
     "tcg_SV5K_089": {
       "id": "tcg_SV5K_089",
@@ -1183,7 +1299,9 @@
             "count": 1
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv05/123/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv05/123/high.webp"
     },
     "tcg_SV5K_012": {
       "id": "tcg_SV5K_012",
@@ -1218,7 +1336,9 @@
           "dmg": 260,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv05/038/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv05/038/high.webp"
     },
     "tcg_SV5K_086": {
       "id": "tcg_SV5K_086",
@@ -1244,7 +1364,9 @@
           "dmg": 120,
           "desc": "상대의 배틀 포켓몬이 특수 상태라면 120데미지를 추가한다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv05/050/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv05/050/high.webp"
     },
     "tcg_SV4K_041": {
       "id": "tcg_SV4K_041",
@@ -1274,7 +1396,9 @@
             "coin": false
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv06.5/026/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv06.5/026/high.webp"
     },
     "tcg_SV4K_043": {
       "id": "tcg_SV4K_043",
@@ -1300,7 +1424,9 @@
           "dmg": 220,
           "desc": "이 포켓몬에게 데미지 카운터가 4개 이상 올려져 있다면 이 기술은 실패한다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04/109/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04/109/high.webp"
     },
     "tcg_SV4M_009": {
       "id": "tcg_SV4M_009",
@@ -1327,7 +1453,9 @@
           "dmg": 140,
           "desc": "상대의 다음 차례에 이 기술을 받은 포켓몬은 기술을 사용하기 위한 에너지가 (무색) 에너지 2개만큼 많아진다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv08/015/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv08/015/high.webp"
     },
     "tcg_SV4M_012": {
       "id": "tcg_SV4M_012",
@@ -1353,7 +1481,9 @@
           "dmg": 120,
           "desc": "자신의 다음 차례에 이 포켓몬은 「열선」을 사용할 수 없다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv06.5/009/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv06.5/009/high.webp"
     },
     "tcg_SV4M_058": {
       "id": "tcg_SV4M_058",
@@ -1381,7 +1511,9 @@
           "dmg": 150,
           "desc": "이 기술은 이 포켓몬에게 「부스트에너지 미래」가 붙어 있다면 (무색) 에너지 3개로 사용할 수 있다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv05/139/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv05/139/high.webp"
     },
     "tcg_SV4M_021": {
       "id": "tcg_SV4M_021",
@@ -1411,7 +1543,9 @@
             "count": 2
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv08/056/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv08/056/high.webp"
     },
     "tcg_SV4K_026": {
       "id": "tcg_SV4K_026",
@@ -1437,7 +1571,9 @@
           "dmg": 60,
           "desc": "이 포켓몬에게 붙어 있는 (물) 에너지의 개수 × 20데미지를 추가한다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv07/045/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv07/045/high.webp"
     },
     "tcg_SV4M_039": {
       "id": "tcg_SV4M_039",
@@ -1471,7 +1607,9 @@
           "dmg": 80,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10.5b/001/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10.5b/001/high.webp"
     },
     "tcg_SV4M_053": {
       "id": "tcg_SV4M_053",
@@ -1496,7 +1634,9 @@
           "dmg": 60,
           "desc": "이 차례에 이 포켓몬이 HP를 회복했다면 90데미지를 추가한다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv08.5/081/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv08.5/081/high.webp"
     },
     "tcg_SV4K_053": {
       "id": "tcg_SV4K_053",
@@ -1522,7 +1662,9 @@
           "dmg": 120,
           "desc": "자신의 다음 차례에 이 포켓몬은 기술을 사용할 수 없다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv06/118/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv06/118/high.webp"
     },
     "tcg_SV4K_003": {
       "id": "tcg_SV4K_003",
@@ -1566,7 +1708,9 @@
             "mode": "multiply"
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04.5/003/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04.5/003/high.webp"
     },
     "tcg_SV5K_009": {
       "id": "tcg_SV5K_009",
@@ -1600,7 +1744,9 @@
           "dmg": 130,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10.5w/019/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10.5w/019/high.webp"
     },
     "tcg_SV4K_016": {
       "id": "tcg_SV4K_016",
@@ -1625,7 +1771,9 @@
           "dmg": 50,
           "desc": "상대의 이전 차례에 기술의 데미지로 자신의 포켓몬이 기절했다면 90데미지를 추가한다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04/029/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04/029/high.webp"
     },
     "tcg_SV5K_018": {
       "id": "tcg_SV5K_018",
@@ -1663,7 +1811,9 @@
           "dmg": 110,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv05/044/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv05/044/high.webp"
     },
     "tcg_SV4K_027": {
       "id": "tcg_SV4K_027",
@@ -1697,7 +1847,9 @@
           "dmg": 180,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04/073/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04/073/high.webp"
     },
     "tcg_SV4M_020": {
       "id": "tcg_SV4M_020",
@@ -1723,7 +1875,9 @@
           "dmg": 80,
           "desc": "상대의 다음 차례에 이 기술을 받은 진화 포켓몬은 기술을 사용할 수 없다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv08/055/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv08/055/high.webp"
     },
     "tcg_SV5K_077": {
       "id": "tcg_SV5K_077",
@@ -1748,7 +1902,9 @@
           "dmg": 30,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv05/084/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv05/084/high.webp"
     },
     "tcg_SV4M_025": {
       "id": "tcg_SV4M_025",
@@ -1778,7 +1934,9 @@
             "coin": true
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv08/026/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv08/026/high.webp"
     },
     "tcg_SV4K_032": {
       "id": "tcg_SV4K_032",
@@ -1802,7 +1960,9 @@
           "dmg": 30,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv08.5/042/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv08.5/042/high.webp"
     },
     "tcg_SV5K_076": {
       "id": "tcg_SV5K_076",
@@ -1833,7 +1993,9 @@
             "all": false
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv08.5/043/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv08.5/043/high.webp"
     },
     "tcg_SV5K_003": {
       "id": "tcg_SV5K_003",
@@ -1859,7 +2021,9 @@
           "dmg": 30,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv05/010/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv05/010/high.webp"
     },
     "tcg_SV5K_010": {
       "id": "tcg_SV5K_010",
@@ -1883,7 +2047,9 @@
           "dmg": 30,
           "desc": "이 포켓몬에게도 10데미지를 준다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv08/027/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv08/027/high.webp"
     },
     "tcg_SV4K_011": {
       "id": "tcg_SV4K_011",
@@ -1922,7 +2088,9 @@
           "dmg": 60,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04.5/011/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04.5/011/high.webp"
     },
     "tcg_SV4K_058": {
       "id": "tcg_SV4K_058",
@@ -1953,7 +2121,9 @@
             "coin": false
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04/151/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04/151/high.webp"
     },
     "tcg_SV5K_074": {
       "id": "tcg_SV5K_074",
@@ -1977,7 +2147,9 @@
           "dmg": 10,
           "desc": "상대의 배틀 포켓몬이 (초) 포켓몬이라면 30데미지를 추가한다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv08.5/066/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv08.5/066/high.webp"
     },
     "tcg_SV4K_001": {
       "id": "tcg_SV4K_001",
@@ -2007,7 +2179,9 @@
             "amount": 10
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04/004/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04/004/high.webp"
     },
     "tcg_SV4M_010": {
       "id": "tcg_SV4M_010",
@@ -2038,7 +2212,9 @@
             "coin": false
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10.5w/014/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10.5w/014/high.webp"
     },
     "tcg_SV5K_013": {
       "id": "tcg_SV5K_013",
@@ -2062,7 +2238,9 @@
           "dmg": 10,
           "desc": "상대의 다음 차례에 이 기술을 받은 포켓몬은 후퇴할 수 없다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv05/039/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv05/039/high.webp"
     },
     "tcg_SV4M_015": {
       "id": "tcg_SV4M_015",
@@ -2093,7 +2271,9 @@
             "coin": false
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10.5b/017/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10.5b/017/high.webp"
     },
     "tcg_SV4M_026": {
       "id": "tcg_SV4M_026",
@@ -2118,7 +2298,9 @@
           "dmg": 60,
           "desc": "동전을 1번 던져서 뒷면이 나오면 이 기술은 실패한다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04/069/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04/069/high.webp"
     },
     "tcg_SV4M_028": {
       "id": "tcg_SV4M_028",
@@ -2148,7 +2330,9 @@
             "coin": false
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04.5/030/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04.5/030/high.webp"
     },
     "tcg_SV4K_035": {
       "id": "tcg_SV4K_035",
@@ -2172,7 +2356,9 @@
           "dmg": 20,
           "desc": "이 기술의 데미지는 저항력 계산을 하지 않는다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04.5/051/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04.5/051/high.webp"
     },
     "tcg_SV4M_035": {
       "id": "tcg_SV4M_035",
@@ -2196,7 +2382,9 @@
           "dmg": 40,
           "desc": "자신의 다음 차례에 이 포켓몬은 기술을 사용할 수 없다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/svp/025/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/svp/025/high.webp"
     },
     "tcg_SV4K_038": {
       "id": "tcg_SV4K_038",
@@ -2220,7 +2408,9 @@
           "dmg": 10,
           "desc": "상대의 다음 차례에 이 기술을 받은 포켓몬은 후퇴할 수 없다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04/101/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04/101/high.webp"
     },
     "tcg_SV4M_042": {
       "id": "tcg_SV4M_042",
@@ -2255,7 +2445,9 @@
           "dmg": 80,
           "desc": "상대의 다음 차례에 이 포켓몬이 받는 기술의 데미지는 「-20」이 된다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv09/014/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv09/014/high.webp"
     },
     "tcg_SV4M_047": {
       "id": "tcg_SV4M_047",
@@ -2279,7 +2471,9 @@
           "dmg": 20,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv01/062/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv01/062/high.webp"
     },
     "tcg_SV4K_049": {
       "id": "tcg_SV4K_049",
@@ -2313,7 +2507,9 @@
           "dmg": 30,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10.5w/059/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10.5w/059/high.webp"
     },
     "tcg_SV4K_051": {
       "id": "tcg_SV4K_051",
@@ -2338,7 +2534,9 @@
           "dmg": 70,
           "desc": "이 포켓몬에게 붙어 있는 (악) 에너지를 2개 선택해서 벤치 포켓몬 1마리에게 붙인다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv06/072/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv06/072/high.webp"
     },
     "tcg_SV4K_055": {
       "id": "tcg_SV4K_055",
@@ -2362,7 +2560,9 @@
           "dmg": 10,
           "desc": "상대의 배틀 포켓몬을 벤치 포켓몬과 교체한다. (배틀필드로 내보낼 포켓몬은 상대가 선택한다.)"
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04/148/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04/148/high.webp"
     },
     "tcg_SV5K_081": {
       "id": "tcg_SV5K_081",
@@ -2386,7 +2586,9 @@
           "dmg": 20,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv05/132/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv05/132/high.webp"
     },
     "tcg_SV5K_082": {
       "id": "tcg_SV5K_082",
@@ -2410,7 +2612,9 @@
           "dmg": 10,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10.5b/075/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10.5b/075/high.webp"
     },
     "tcg_SV5K_001": {
       "id": "tcg_SV5K_001",
@@ -2434,7 +2638,9 @@
           "dmg": 10,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10/007/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10/007/high.webp"
     },
     "tcg_SV4K_004": {
       "id": "tcg_SV4K_004",
@@ -2459,7 +2665,9 @@
           "dmg": 20,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04/006/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04/006/high.webp"
     },
     "tcg_SV4K_006": {
       "id": "tcg_SV4K_006",
@@ -2489,7 +2697,9 @@
             "mode": "add"
           }
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04/008/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04/008/high.webp"
     },
     "tcg_SV4M_023": {
       "id": "tcg_SV4M_023",
@@ -2523,7 +2733,9 @@
           "dmg": 50,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10.5w/031/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10.5w/031/high.webp"
     },
     "tcg_SV4K_028": {
       "id": "tcg_SV4K_028",
@@ -2547,7 +2759,9 @@
           "dmg": 30,
           "desc": "이 포켓몬에게도 10데미지를 준다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04.5/032/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04.5/032/high.webp"
     },
     "tcg_SV4K_033": {
       "id": "tcg_SV4K_033",
@@ -2580,7 +2794,9 @@
           "dmg": 20,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10.5w/052/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10.5w/052/high.webp"
     },
     "tcg_SV4M_043": {
       "id": "tcg_SV4M_043",
@@ -2604,7 +2820,9 @@
           "dmg": 30,
           "desc": "이 포켓몬에게도 10데미지를 준다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv04/130/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv04/130/high.webp"
     },
     "tcg_SV4M_048": {
       "id": "tcg_SV4M_048",
@@ -2628,7 +2846,9 @@
           "dmg": 10,
           "desc": "동전을 1번 던져서 앞면이 나오면 상대의 배틀 포켓몬에게 붙어 있는 에너지를 1개 선택해서 상대의 벤치 포켓몬에게 붙인다."
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv03.5/137/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv03.5/137/high.webp"
     },
     "tcg_SV4K_047": {
       "id": "tcg_SV4K_047",
@@ -2661,7 +2881,9 @@
           "dmg": 30,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10.5w/055/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10.5w/055/high.webp"
     },
     "tcg_SV5K_080": {
       "id": "tcg_SV5K_080",
@@ -2686,7 +2908,9 @@
           "dmg": 30,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/svp/006/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/svp/006/high.webp"
     },
     "tcg_SV4K_044": {
       "id": "tcg_SV4K_044",
@@ -2724,7 +2948,9 @@
           "dmg": 20,
           "desc": ""
         }
-      ]
+      ],
+      "realImageLow": "https://assets.tcgdex.net/en/sv/sv10.5w/002/low.webp",
+      "realImageHigh": "https://assets.tcgdex.net/en/sv/sv10.5w/002/high.webp"
     }
   }
 }
