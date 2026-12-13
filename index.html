@@ -1,0 +1,3066 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>포켓몬 카드 배틀 60</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PeerJS for Mode A (Serverless P2P Room Code) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <!-- Google Fonts: Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Card Frame & Type Colors */
+    .tcg-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      border: 3px solid #facc15;
+    }
+    .tcg-card:hover {
+      transform: translateY(-4px);
+    }
+    .tcg-card.playable-glow {
+      box-shadow: 0 0 0 3px #4ade80, 0 0 18px rgba(74, 222, 128, 0.85);
+      animation: pulseGlow 1.5s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 3px #4ade80, 0 0 14px rgba(74, 222, 128, 0.7); }
+      50% { box-shadow: 0 0 0 4px #86efac, 0 0 24px rgba(74, 222, 128, 1); }
+    }
+
+    /* Type Gradients */
+    .type-fire { background: linear-gradient(145deg, #fb923c, #dc2626); border-color: #fde047; }
+    .type-lightning { background: linear-gradient(145deg, #fde047, #eab308); color: #1e293b; border-color: #fef08a; }
+    .type-water { background: linear-gradient(145deg, #38bdf8, #2563eb); border-color: #bae6fd; }
+    .type-grass { background: linear-gradient(145deg, #4ade80, #16a34a); border-color: #bbf7d0; }
+    .type-psychic { background: linear-gradient(145deg, #c084fc, #7e22ce); border-color: #e9d5ff; }
+    .type-fighting { background: linear-gradient(145deg, #d97706, #92400e); border-color: #fcd34d; }
+    .type-darkness { background: linear-gradient(145deg, #334155, #0f172a); border-color: #94a3b8; }
+    .type-metal { background: linear-gradient(145deg, #94a3b8, #475569); border-color: #e2e8f0; }
+    .type-dragon { background: linear-gradient(145deg, #eab308, #b45309); border-color: #fef08a; }
+    .type-colorless { background: linear-gradient(145deg, #e2e8f0, #94a3b8); color: #0f172a; border-color: #f8fafc; }
+    .type-item { background: linear-gradient(145deg, #60a5fa, #1d4ed8); border-color: #bfdbfe; }
+    .type-supporter { background: linear-gradient(145deg, #f472b6, #db2777); border-color: #fbcfe8; }
+    .type-stadium { background: linear-gradient(145deg, #34d399, #047857); border-color: #a7f3d0; }
+    .type-energy { background: linear-gradient(145deg, #475569, #1e293b); border-color: #cbd5e1; }
+
+    /* Holographic Shimmer for ex cards */
+    .ex-holo {
+      border: 3px solid #f472b6 !important;
+      box-shadow: 0 0 15px rgba(244, 114, 182, 0.65), 0 6px 14px rgba(0,0,0,0.5);
+    }
+    .ex-holo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.35) 36%,
+        rgba(255, 215, 0, 0.25) 45%,
+        rgba(0, 255, 255, 0.25) 55%,
+        transparent 75%
+      );
+      background-size: 250% 250%;
+      animation: holoShimmer 3.2s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes holoShimmer {
+      0% { background-position: 0% 0%; }
+      50% { background-position: 100% 100%; }
+      100% { background-position: 0% 0%; }
+    }
+
+    /* Card Back */
+    .card-back {
+      background: radial-gradient(circle at center, #3b82f6 0%, #1e3a8a 70%, #172554 100%);
+      border: 2px solid #facc15;
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-back::before {
+      content: "⚡";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      opacity: 0.85;
+    }
+
+    /* Attack Shake & Damage Popup */
+    .hit-shake {
+      animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes shake {
+      10%, 90% { transform: translate3d(-4px, 0, 0); }
+      20%, 80% { transform: translate3d(6px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
+      40%, 60% { transform: translate3d(8px, 0, 0); }
+    }
+    .dmg-float {
+      position: absolute;
+      top: 12%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      pointer-events: none;
+      animation: dmgFloatUp 1.05s ease-out forwards;
+    }
+    @keyframes dmgFloatUp {
+      0% { opacity: 0; transform: translate(-50%, 12px) scale(0.7); }
+      20% { opacity: 1; transform: translate(-50%, -6px) scale(1.18); }
+      80% { opacity: 1; transform: translate(-50%, -24px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -42px) scale(0.9); }
+    }
+
+    /* Coin Toss Animation */
+    .coin-spin {
+      animation: coinFlip 0.8s ease-out;
+    }
+    @keyframes coinFlip {
+      0% { transform: rotateY(0deg) scale(0.8); }
+      50% { transform: rotateY(720deg) scale(1.3); }
+      100% { transform: rotateY(1440deg) scale(1); }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { height: 6px; width: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar (Lobby & Editor Header) -->
+  <header class="bg-slate-900/90 border-b border-slate-700 px-3 py-2 flex items-center justify-between sticky top-0 z-40 backdrop-blur">
+    <div class="flex items-center gap-2 cursor-pointer" onclick="SFX.click(); goHomeConfirm()">
+      <span class="text-2xl">🃏</span>
+      <div>
+        <h1 class="text-base sm:text-lg font-black tracking-tight text-yellow-400 leading-tight">포켓몬 카드 배틀 60</h1>
+        <p class="text-[11px] text-slate-400 hidden sm:block">60장 정식 룰 · 7~9세 & 가족 대전</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button onclick="SFX.toggle()" class="sound-toggle-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold flex items-center gap-1 transition active:scale-95">
+        <span class="sound-toggle-label">🔊 효과음 ON</span>
+      </button>
+      <button onclick="SFX.click(); openRulesModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold transition active:scale-95">
+        📖 규칙
+      </button>
+      <button id="btnHome" onclick="SFX.click(); goHomeConfirm()" class="hidden px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold transition active:scale-95">
+        🏠 로비
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: LOBBY ==================== -->
+  <main id="viewLobby" class="flex-1 max-w-5xl w-full mx-auto p-3 sm:p-6 flex flex-col gap-5">
+    <!-- Hero Banner -->
+    <section class="bg-gradient-to-r from-indigo-900 via-blue-900 to-slate-900 rounded-2xl p-4 sm:p-6 border border-indigo-500/40 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <div id="cardCountBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-yellow-400/20 text-yellow-300 text-xs font-bold mb-2">카드 데이터 불러오는 중...</div>
+        <h2 class="text-2xl sm:text-3xl font-black text-white mb-1">우리 집 포켓몬 카드 배틀!</h2>
+        <p class="text-sm text-slate-300">5가지 샘플 덱으로 바로 시작하거나, 나만의 60장 덱을 꾸며 CPU 또는 가족과 대전해 보세요.</p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto shrink-0">
+        <button onclick="testSoundEffects()" class="px-4 py-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-yellow-400/50 text-yellow-300 font-black text-sm shadow transition transform active:scale-95 flex items-center justify-center gap-1.5">
+          🔊 소리 테스트
+        </button>
+        <button onclick="SFX.click(); openDeckEditor()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm sm:text-base shadow-lg transition transform active:scale-95 flex items-center justify-center gap-2">
+          🛠️ 덱 편집기 (60장)
+        </button>
+      </div>
+    </section>
+
+    <!-- Rule Difficulty Selector -->
+    <section class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700">
+      <h3 class="text-sm font-bold text-slate-300 mb-3 flex items-center gap-2">⚙️ 1. 룰 난이도 선택</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button id="diffEasyBtn" onclick="SFX.click(); setRuleDifficulty('easy')" class="p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-950/50 text-left transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-black text-emerald-300 text-base">🌱 쉬움 모드 (입문 추천)</span>
+            <span id="diffEasyBadge" class="text-xs px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-bold">선택됨</span>
+          </div>
+          <p class="text-xs text-slate-300">약점(×2)만 적용 · 저항력/특수상태 제외 · 낼 수 있는 카드 초록색 하이라이트 도우미</p>
+        </button>
+        <button id="diffStdBtn" onclick="SFX.click(); setRuleDifficulty('standard')" class="p-3.5 rounded-xl border-2 border-slate-700 bg-slate-900/50 text-left transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-black text-purple-300 text-base">🏆 정식 모드 (스탠다드 100%)</span>
+            <span id="diffStdBadge" class="hidden text-xs px-2 py-0.5 rounded-full bg-purple-500 text-white font-bold">선택됨</span>
+          </div>
+          <p class="text-xs text-slate-300">약점(×2) + 저항력(-30) + 특수상태(독·화상·마비·잠듦·혼란) + 코인 토스 + 스타디움</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- Game Mode Tabs -->
+    <section class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700 flex flex-col gap-4">
+      <h3 class="text-sm font-bold text-slate-300 flex items-center gap-2">🎮 2. 대전 모드 & 덱 선택</h3>
+      <div class="grid grid-cols-3 gap-2">
+        <button id="tabCpu" onclick="SFX.click(); selectLobbyTab('cpu')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm bg-blue-600 text-white shadow">🤖 혼자 하기 (vs CPU)</button>
+        <button id="tabP2P" onclick="SFX.click(); selectLobbyTab('p2p')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-700 text-slate-300 hover:bg-slate-600">📡 2인 대전 A (방 코드)</button>
+        <button id="tabWs" onclick="SFX.click(); selectLobbyTab('ws')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-700 text-slate-300 hover:bg-slate-600">🏠 2인 대전 B (집 Wi-Fi)</button>
+      </div>
+
+      <!-- My Deck Selector (Always visible) -->
+      <div>
+        <label class="block text-xs font-bold text-slate-400 mb-2">내 덱 선택 (60장)</label>
+        <div id="myDeckGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
+      </div>
+
+      <!-- Mode: CPU -->
+      <div id="panelCpu" class="flex flex-col gap-4 pt-2 border-t border-slate-700">
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-2">상대 CPU 덱 선택</label>
+          <div id="cpuDeckGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
+        </div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-slate-900/60 p-3 rounded-xl">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-300">CPU 실력:</span>
+            <button id="cpuEasyBtn" onclick="SFX.click(); setCpuLevel('easy')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">쉬움</button>
+            <button id="cpuNormalBtn" onclick="SFX.click(); setCpuLevel('normal')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-300">보통</button>
+          </div>
+          <button onclick="SFX.turnStart(); startCpuGame()" class="px-8 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-base shadow-lg transition transform active:scale-95">
+            ⚔️ 배틀 시작하기!
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode: P2P (PeerJS) -->
+      <div id="panelP2P" class="hidden flex-col gap-3 pt-2 border-t border-slate-700">
+        <p class="text-xs text-slate-300 bg-slate-900/60 p-3 rounded-xl">
+          💡 <strong>방식 A (서버 없이 간편 연결):</strong> 한 사람이 <strong>방 만들기</strong>를 눌러 나온 4자리 숫자를, 다른 기기에서 입력하면 바로 대전합니다!
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-700 flex flex-col gap-2">
+            <div class="font-bold text-sm text-yellow-300">1) 방 만들기 (호스트)</div>
+            <button onclick="SFX.click(); createP2PRoom()" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm">방 코드 생성하기</button>
+            <div id="p2pHostStatus" class="text-xs text-slate-300 min-h-[2rem] flex items-center justify-center bg-slate-800 rounded-lg p-2">대기 중...</div>
+          </div>
+          <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-700 flex flex-col gap-2">
+            <div class="font-bold text-sm text-emerald-300">2) 방 들어가기 (게스트)</div>
+            <div class="flex gap-2">
+              <input id="p2pCodeInput" type="text" maxlength="4" placeholder="4자리 숫자" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-center font-black text-lg tracking-widest text-white" />
+              <button onclick="SFX.click(); joinP2PRoom()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">입장</button>
+            </div>
+            <div id="p2pGuestStatus" class="text-xs text-slate-400">상대방이 만든 4자리 코드를 입력하세요.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode: Local Wi-Fi WebSocket -->
+      <div id="panelWs" class="hidden flex-col gap-3 pt-2 border-t border-slate-700">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-900/60 p-3 rounded-xl">
+          <p class="text-xs text-slate-300">
+            💡 <strong>방식 B (집 Wi-Fi 로컬 서버):</strong> 집 PC에서 가벼운 Python 중계 서버를 실행한 뒤, 같은 Wi-Fi IP로 접속해 초저지연으로 대전합니다.
+          </p>
+          <button onclick="SFX.click(); openWsScriptModal()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-yellow-300 font-bold text-xs shrink-0">
+            📋 로컬 서버 코드 보기
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="wsUrlInput" type="text" value="ws://192.168.0.10:8765" placeholder="ws://로컬IP:8765" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-sm text-white" />
+          <input id="wsRoomInput" type="text" value="1234" placeholder="방 코드 (예: 1234)" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-sm text-white text-center font-bold" />
+          <div class="flex gap-2">
+            <button onclick="SFX.click(); connectWs('host')" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-xs sm:text-sm">방 만들기</button>
+            <button onclick="SFX.click(); connectWs('guest')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs sm:text-sm">입장하기</button>
+          </div>
+        </div>
+        <div id="wsStatus" class="text-xs text-slate-400">로컬 서버 주소와 방 코드를 입력하세요.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== VIEW 2: BATTLE ARENA ==================== -->
+  <main id="viewBattle" class="hidden flex-1 flex flex-col max-w-6xl w-full mx-auto p-2 sm:p-3 gap-2">
+    <!-- Battle Top HUD -->
+    <div class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="turnBadge" class="px-2.5 py-1 rounded-lg font-black bg-emerald-500 text-slate-950">내 턴</span>
+        <span id="turnCountBadge" class="text-slate-300 font-bold">턴 1</span>
+        <span id="modeBadge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px]">쉬움 모드</span>
+        <span id="netConnBadge" class="hidden px-2 py-0.5 rounded-lg bg-emerald-950/90 border border-emerald-500/50 text-emerald-300 text-[11px] font-bold">🟢 연결됨</span>
+      </div>
+      <div id="stadiumSlot" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
+        🏟️ 스타디움: 없음
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="SFX.toggle()" class="sound-toggle-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold">
+          <span class="sound-toggle-label">🔊 효과음 ON</span>
+        </button>
+        <button onclick="SFX.click(); toggleBattleLog()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold">📜 로그</button>
+        <button id="btnEndTurn" onclick="SFX.click(); endMyTurn()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow">턴 종료 ➡️</button>
+      </div>
+    </div>
+
+    <!-- Setup Phase Banner -->
+    <div id="setupBanner" class="hidden bg-indigo-900/90 border-2 border-indigo-400 rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="text-sm font-bold text-indigo-100">
+        🌟 <strong>게임 준비:</strong> 손패에서 <strong>기본 포켓몬</strong>을 눌러 배틀필드(1마리)와 벤치(최대 5마리)에 놓은 뒤 준비 완료를 누르세요!
+      </div>
+      <button id="btnFinishSetup" onclick="finishSetup()" class="px-5 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-sm shadow shrink-0">
+        ✅ 배틀 준비 완료!
+      </button>
+    </div>
+
+    <!-- Opponent Area -->
+    <section class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-2 sm:p-3 flex flex-col gap-2">
+      <div class="flex items-center justify-between text-xs flex-wrap gap-1">
+        <div class="flex items-center gap-2">
+          <span class="font-black text-rose-300" id="oppNameLabel">🤖 상대</span>
+          <span class="px-2 py-0.5 rounded bg-slate-900 text-slate-300">패 <strong id="oppHandCount">0</strong></span>
+          <span class="px-2 py-0.5 rounded bg-slate-900 text-slate-300">덱 <strong id="oppDeckCount">0</strong></span>
+          <span class="px-2 py-0.5 rounded bg-slate-900 text-slate-300">트래쉬 <strong id="oppDiscardCount">0</strong></span>
+        </div>
+        <div class="flex items-center gap-1">
+          <span class="text-yellow-300 font-bold">프라이즈:</span>
+          <div id="oppPrizes" class="flex gap-1"></div>
+        </div>
+      </div>
+
+      <!-- Opponent Hand Backs -->
+      <div id="oppHandBacks" class="flex justify-center gap-1 overflow-hidden h-5"></div>
+
+      <!-- Opponent Bench & Active -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <div id="oppBench" class="flex items-center justify-center gap-1.5 flex-wrap min-h-[84px]"></div>
+        <div class="flex flex-col items-center relative">
+          <span class="text-[10px] font-bold text-rose-400 mb-0.5">상대 배틀필드</span>
+          <div id="oppActive" class="relative min-w-[120px] min-h-[148px] flex items-center justify-center rounded-xl border-2 border-dashed border-rose-500/40 bg-slate-900/40 p-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Player Area -->
+    <section class="bg-slate-800/80 border border-blue-500/40 rounded-2xl p-2 sm:p-3 flex flex-col gap-2">
+      <!-- Player Active & Bench -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <div class="flex flex-col items-center relative">
+          <span class="text-[10px] font-bold text-emerald-400 mb-0.5">내 배틀필드 (탭하여 공격/후퇴)</span>
+          <div id="myActive" class="relative min-w-[126px] min-h-[154px] flex items-center justify-center rounded-xl border-2 border-dashed border-emerald-400/50 bg-slate-900/50 p-1"></div>
+        </div>
+        <div class="flex flex-col items-center flex-1">
+          <span class="text-[10px] font-bold text-slate-400 mb-0.5">내 벤치 (최대 5마리)</span>
+          <div id="myBench" class="flex items-center justify-center gap-1.5 flex-wrap min-h-[92px]"></div>
+        </div>
+      </div>
+
+      <!-- Player Status Bar -->
+      <div class="flex items-center justify-between text-xs border-t border-slate-700 pt-2 flex-wrap gap-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-black text-emerald-300">🧑 나</span>
+          <span class="px-2 py-0.5 rounded bg-slate-900 text-slate-300">덱 <strong id="myDeckCount">0</strong></span>
+          <span class="px-2 py-0.5 rounded bg-slate-900 text-slate-300">트래쉬 <strong id="myDiscardCount">0</strong></span>
+          <span id="energyTurnBadge" class="px-2 py-0.5 rounded bg-yellow-500/20 text-yellow-300 font-bold">⚡ 에너지 가능</span>
+          <span id="supporterTurnBadge" class="px-2 py-0.5 rounded bg-pink-500/20 text-pink-300 font-bold">👤 서포트 가능</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <span class="text-yellow-300 font-bold">프라이즈:</span>
+          <div id="myPrizes" class="flex gap-1"></div>
+        </div>
+      </div>
+
+      <!-- Player Hand -->
+      <div>
+        <div class="text-[11px] font-bold text-slate-400 mb-1 flex justify-between">
+          <span>내 손패 (<span id="myHandCount">0</span>장) — 카드를 눌러 사용하거나 자세히 보기</span>
+          <span id="actionHint" class="text-emerald-300"></span>
+        </div>
+        <div id="myHand" class="flex gap-2 overflow-x-auto pb-2 pt-1 px-1 min-h-[146px]"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== VIEW 3: DECK EDITOR ==================== -->
+  <main id="viewEditor" class="hidden flex-1 max-w-6xl w-full mx-auto p-3 sm:p-5 flex flex-col gap-4">
+    <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-black text-yellow-400">🛠️ 60장 덱 편집기</h2>
+        <p class="text-xs text-slate-300">샘플 덱을 불러와 카드를 자유롭게 바꾸고 나만의 덱으로 저장하세요!</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="SFX.click(); exportDeckJson()" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold">📤 JSON 내보내기</button>
+        <label class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer">
+          📥 JSON 불러오기
+          <input type="file" accept=".json" onchange="importDeckJson(event)" class="hidden" />
+        </label>
+        <button onclick="saveCurrentDeck()" class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs">💾 덱 저장</button>
+        <button onclick="SFX.click(); closeDeckEditor()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs">닫기</button>
+      </div>
+    </div>
+
+    <!-- Deck Selection & Validation Bar -->
+    <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <select id="editorDeckSelect" onchange="SFX.click(); loadDeckIntoEditor(this.value)" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-600 text-sm font-bold text-white"></select>
+        <input id="editorDeckName" type="text" placeholder="덱 이름 입력" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-600 text-sm font-bold text-yellow-300" />
+        <button onclick="SFX.click(); createBlankDeck()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold">+ 새 빈 덱</button>
+      </div>
+      <div id="deckValidationBadge" class="px-3 py-2 rounded-xl text-xs font-black bg-emerald-950 text-emerald-300 border border-emerald-500/40">
+        ✅ 60 / 60장 (공식 룰 통과)
+      </div>
+    </div>
+
+    <!-- Editor Split: Card Pool & Current Deck -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1">
+      <div class="lg:col-span-2 bg-slate-800/70 border border-slate-700 rounded-2xl p-3 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="SFX.click(); setEditorFilter('all')" class="ed-filter px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white" data-f="all">전체</button>
+          <button onclick="SFX.click(); setEditorFilter('pokemon')" class="ed-filter px-3 py-1 rounded-lg text-xs font-bold bg-slate-700 text-slate-300" data-f="pokemon">포켓몬</button>
+          <button onclick="SFX.click(); setEditorFilter('trainer')" class="ed-filter px-3 py-1 rounded-lg text-xs font-bold bg-slate-700 text-slate-300" data-f="trainer">트레이너스</button>
+          <button onclick="SFX.click(); setEditorFilter('energy')" class="ed-filter px-3 py-1 rounded-lg text-xs font-bold bg-slate-700 text-slate-300" data-f="energy">에너지</button>
+          <input id="editorSearchInput" type="text" oninput="renderEditor()" placeholder="카드 이름 검색..." class="ml-auto px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-600 text-xs text-white w-36 sm:w-44" />
+        </div>
+        <div id="editorTypeFilters" class="flex flex-wrap gap-1">
+          <button onclick="SFX.click(); setEditorTypeFilter('all')" class="ed-type-filter px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-600 text-white" data-t="all">모든 속성</button>
+          <button onclick="SFX.click(); setEditorTypeFilter('fire')" class="ed-type-filter px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-700 text-slate-300" data-t="fire">🔥불꽃</button>
+          <button onclick="SFX.click(); setEditorTypeFilter('water')" class="ed-type-filter px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-700 text-slate-300" data-t="water">💧물</button>
+          <button onclick="SFX.click(); setEditorTypeFilter('lightning')" class="ed-type-filter px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-700 text-slate-300" data-t="lightning">⚡번개</button>
+          <button onclick="SFX.click(); setEditorTypeFilter('grass')" class="ed-type-filter px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-700 text-slate-300" data-t="grass">🌿풀</button>
+          <button onclick="SFX.click(); setEditorTypeFilter('psychic')" class="ed-type-filter px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-700 text-slate-300" data-t="psychic">🔮초</button>
+          <button onclick="SFX.click(); setEditorTypeFilter('fighting')" class="ed-type-filter px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-700 text-slate-300" data-t="fighting">🥊격투</button>
+          <button onclick="SFX.click(); setEditorTypeFilter('darkness')" class="ed-type-filter px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-700 text-slate-300" data-t="darkness">🌙악</button>
+          <button onclick="SFX.click(); setEditorTypeFilter('metal')" class="ed-type-filter px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-700 text-slate-300" data-t="metal">⚙️강철</button>
+          <button onclick="SFX.click(); setEditorTypeFilter('dragon')" class="ed-type-filter px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-700 text-slate-300" data-t="dragon">🐉드래곤</button>
+          <button onclick="SFX.click(); setEditorTypeFilter('colorless')" class="ed-type-filter px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-700 text-slate-300" data-t="colorless">⭐무색</button>
+        </div>
+        <div id="editorCardPool" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-[560px] overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-3 flex flex-col gap-2">
+        <h3 class="text-sm font-black text-slate-200 border-b border-slate-700 pb-2">현재 덱 목록 (<span id="editorCountText">60</span>장)</h3>
+        <div id="editorDeckList" class="flex flex-col gap-1.5 max-h-[560px] overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Card Detail & Action Modal -->
+  <div id="cardModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeCardModal()">
+    <div class="bg-slate-900 border-2 border-slate-600 rounded-2xl max-w-md w-full p-4 flex flex-col gap-3 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div id="cardModalContent"></div>
+      <div id="cardModalActions" class="flex flex-col gap-2"></div>
+      <button onclick="SFX.click(); closeCardModal()" class="w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 font-bold text-sm">닫기</button>
+    </div>
+  </div>
+
+  <!-- Target Picker Modal -->
+  <div id="pickerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-yellow-400 rounded-2xl max-w-2xl w-full p-4 flex flex-col gap-3 shadow-2xl max-h-[88vh] overflow-y-auto">
+      <h3 id="pickerTitle" class="text-lg font-black text-yellow-400">카드를 선택하세요</h3>
+      <p id="pickerDesc" class="text-xs text-slate-300"></p>
+      <div id="pickerGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+      <button id="pickerCancelBtn" onclick="SFX.click(); closePickerModal()" class="w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 font-bold text-sm">취소</button>
+    </div>
+  </div>
+
+  <!-- Coin Flip Overlay -->
+  <div id="coinOverlay" class="hidden fixed inset-0 z-50 bg-black/70 flex flex-col items-center justify-center gap-4">
+    <div id="coinDisc" class="w-28 h-28 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 border-4 border-yellow-100 shadow-2xl flex items-center justify-center text-4xl font-black text-slate-900">
+      🪙
+    </div>
+    <div id="coinResultText" class="text-2xl font-black text-yellow-300 drop-shadow">코인 토스!</div>
+  </div>
+
+  <!-- Battle Log Modal -->
+  <div id="logModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onclick="if(event.target===this) toggleBattleLog()">
+    <div class="bg-slate-900 border border-slate-600 rounded-2xl max-w-lg w-full p-4 flex flex-col gap-3 max-h-[80vh]">
+      <div class="flex justify-between items-center">
+        <h3 class="font-black text-yellow-400">📜 배틀 로그</h3>
+        <button onclick="SFX.click(); toggleBattleLog()" class="text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+      <div id="battleLogList" class="flex-1 overflow-y-auto flex flex-col gap-1.5 text-xs text-slate-200 bg-slate-950/60 p-3 rounded-xl"></div>
+    </div>
+  </div>
+
+  <!-- Rules Help Modal -->
+  <div id="rulesModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4" onclick="if(event.target===this) closeRulesModal()">
+    <div class="bg-slate-900 border border-slate-600 rounded-2xl max-w-lg w-full p-5 flex flex-col gap-3 max-h-[85vh] overflow-y-auto text-sm text-slate-200">
+      <h3 class="text-lg font-black text-yellow-400">📖 포켓몬 카드 60장 정식 규칙</h3>
+      <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+        <li><strong>승리 조건:</strong> 프라이즈 6장을 먼저 모두 가져오거나, 상대 필드에 포켓몬이 남지 않거나, 상대 덱이 다 떨어지면 승리합니다.</li>
+        <li><strong>프라이즈:</strong> 일반 포켓몬 기절 시 1장, <strong>ex 포켓몬</strong> 기절 시 2장을 가져옵니다.</li>
+        <li><strong>자기 턴 행동:</strong> 턴 시작 시 1장 뽑기 → 기본 포켓몬 내기, 진화(첫 턴·낸 턴 불가), <strong>에너지 1장 붙이기(턴당 1회)</strong>, <strong>서포트 1장(턴당 1회)</strong>, 아이템/스타디움, 후퇴(턴당 1회) → 공격 후 턴 종료!</li>
+        <li><strong>선공 첫 턴:</strong> 공격과 서포트 카드를 사용할 수 없습니다.</li>
+        <li><strong>쉬움 vs 정식 모드:</strong> 쉬움 모드는 약점(×2)만 적용되고 낼 수 있는 카드가 초록색으로 빛납니다. 정식 모드는 저항력(-30)과 특수상태(독·화상·마비·잠듦·혼란)가 모두 적용됩니다.</li>
+      </ul>
+      <button onclick="SFX.click(); closeRulesModal()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 font-bold">확인</button>
+    </div>
+  </div>
+
+  <!-- Local Wi-Fi WebSocket Server Script Modal -->
+  <div id="wsScriptModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4" onclick="if(event.target===this) closeWsScriptModal()">
+    <div class="bg-slate-900 border border-slate-600 rounded-2xl max-w-xl w-full p-5 flex flex-col gap-3 max-h-[85vh] overflow-y-auto">
+      <h3 class="text-lg font-black text-yellow-400">🏠 집 Wi-Fi 로컬 중계 서버 (Python)</h3>
+      <p class="text-xs text-slate-300">PC에서 <code>pip install websockets</code> 후 아래 코드를 <code>server.py</code>로 저장해 실행하면 같은 Wi-Fi 기기끼리 바로 연결됩니다.</p>
+      <textarea id="wsServerCode" readonly rows="12" class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-emerald-300 font-mono text-xs">import asyncio, json, websockets
+
+ROOMS = {}
+
+async def handler(ws):
+    room = None
+    try:
+        async for raw in ws:
+            msg = json.loads(raw)
+            room = msg.get("room", "1234")
+            ROOMS.setdefault(room, set()).add(ws)
+            for peer in list(ROOMS[room]):
+                if peer != ws:
+                    await peer.send(raw)
+    finally:
+        if room and ws in ROOMS.get(room, set()):
+            ROOMS[room].remove(ws)
+
+async def main():
+    async with websockets.serve(handler, "0.0.0.0", 8765):
+        print("로컬 포켓몬 배틀 서버 실행 중 (포트 8765)")
+        await asyncio.Future()
+
+asyncio.run(main())</textarea>
+      <div class="flex gap-2">
+        <button onclick="copyWsServerCode()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">📋 코드 복사</button>
+        <button onclick="SFX.click(); closeWsScriptModal()" class="flex-1 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 font-bold text-sm">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory / Defeat Modal -->
+  <div id="gameOverModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-4 border-yellow-400 rounded-3xl max-w-md w-full p-6 text-center flex flex-col items-center gap-4 shadow-2xl">
+      <div id="gameOverEmoji" class="text-6xl">🏆</div>
+      <h2 id="gameOverTitle" class="text-3xl font-black text-yellow-400">승리!</h2>
+      <p id="gameOverReason" class="text-sm text-slate-300">프라이즈 6장을 모두 획득했습니다!</p>
+      <button onclick="SFX.click(); returnToLobby()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 font-black text-base shadow-lg">🏠 로비로 돌아가기</button>
+    </div>
+  </div>
+
+  <!-- Multiplayer Waiting Overlay (Setup / Promote / Action Sync) -->
+  <div id="waitingOverlay" class="hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-indigo-400 rounded-2xl max-w-sm w-full p-5 text-center flex flex-col items-center gap-3 shadow-2xl">
+      <div class="text-4xl animate-bounce">⏳</div>
+      <h3 id="waitingTitle" class="text-lg font-black text-indigo-300">상대방을 기다리는 중...</h3>
+      <p id="waitingDesc" class="text-xs text-slate-300">상대방이 선택을 마치면 자동으로 진행됩니다.</p>
+    </div>
+  </div>
+
+  <!-- Multiplayer Reconnection Overlay -->
+  <div id="reconnectOverlay" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-amber-400 rounded-2xl max-w-sm w-full p-5 text-center flex flex-col items-center gap-3 shadow-2xl">
+      <div class="text-4xl">📡</div>
+      <h3 class="text-lg font-black text-amber-300">연결이 잠시 끊어졌습니다</h3>
+      <p id="reconnectDesc" class="text-xs text-slate-300">아이패드 화면이 꺼졌거나 Wi-Fi가 흔들렸을 수 있습니다. 자동으로 재연결을 시도하고 있습니다...</p>
+      <div class="flex flex-col gap-2 w-full mt-1">
+        <button onclick="SFX.click(); attemptReconnect(true)" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow">
+          🔄 재접속 및 상태 동기화
+        </button>
+        <button onclick="SFX.click(); hideReconnectOverlay(); returnToLobby()" class="w-full py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-xs">
+          🏠 로비로 나가기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+    <div id="toastText" class="px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-yellow-400/70 text-yellow-200 text-xs sm:text-sm font-bold shadow-xl"></div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. RICH WEB AUDIO API SOUND EFFECTS ENGINE (iPad Safari Unlock + 14 SFX)
+       ========================================================================= */
+    const SFX = {
+      ctx: null,
+      enabled: true,
+
+      init() {
+        try {
+          const saved = localStorage.getItem('ptcg60_sound_enabled');
+          if (saved !== null) this.enabled = saved === 'true';
+        } catch (e) {}
+        this.updateButtons();
+
+        const unlock = () => {
+          this.ensureContext();
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        };
+        ['pointerdown', 'touchstart', 'click'].forEach(evt => {
+          window.addEventListener(evt, unlock, { passive: true });
+        });
+      },
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      },
+
+      toggle() {
+        this.enabled = !this.enabled;
+        try { localStorage.setItem('ptcg60_sound_enabled', String(this.enabled)); } catch (e) {}
+        this.updateButtons();
+        if (this.enabled) this.turnStart();
+      },
+
+      updateButtons() {
+        document.querySelectorAll('.sound-toggle-label').forEach(el => {
+          el.textContent = this.enabled ? '🔊 효과음 ON' : '🔇 효과음 OFF';
+        });
+      },
+
+      noiseBuffer(duration = 0.25) {
+        const ctx = this.ctx;
+        const len = Math.floor(ctx.sampleRate * duration);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        return buf;
+      },
+
+      tone(freq, startOffset, duration, type = 'sine', vol = 0.15, endFreq = null) {
+        const ctx = this.ctx;
+        const now = ctx.currentTime + startOffset;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      },
+
+      draw() {
+        if (!this.enabled || !this.ensureContext()) return;
+        const ctx = this.ctx, now = ctx.currentTime;
+        const src = ctx.createBufferSource();
+        src.buffer = this.noiseBuffer(0.11);
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1400, now);
+        filter.frequency.exponentialRampToValueAtTime(3400, now + 0.09);
+        filter.Q.value = 2.2;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+        src.start(now);
+        this.tone(420, 0.01, 0.07, 'triangle', 0.07, 680);
+      },
+
+      place() {
+        if (!this.enabled || !this.ensureContext()) return;
+        this.tone(170, 0, 0.09, 'triangle', 0.22, 65);
+        const ctx = this.ctx, now = ctx.currentTime;
+        const src = ctx.createBufferSource();
+        src.buffer = this.noiseBuffer(0.05);
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(900, now);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+        src.start(now);
+      },
+
+      energy() {
+        if (!this.enabled || !this.ensureContext()) return;
+        [587.33, 739.99, 880, 1174.66].forEach((f, i) => {
+          this.tone(f, i * 0.055, 0.18, 'sine', 0.14);
+        });
+      },
+
+      evolve() {
+        if (!this.enabled || !this.ensureContext()) return;
+        const notes = [392, 493.88, 587.33, 783.99, 987.77, 1174.66];
+        notes.forEach((f, i) => this.tone(f, i * 0.065, 0.16, 'triangle', 0.16));
+        [587.33, 783.99, 1174.66].forEach(f => this.tone(f, 0.42, 0.45, 'sine', 0.12));
+      },
+
+      trainer() {
+        if (!this.enabled || !this.ensureContext()) return;
+        this.tone(659.25, 0, 0.14, 'sine', 0.15, 987.77);
+        this.tone(987.77, 0.09, 0.22, 'triangle', 0.14, 1318.5);
+      },
+
+      attack(type = 'colorless', isSuperEffective = false) {
+        if (!this.enabled || !this.ensureContext()) return;
+        const ctx = this.ctx, now = ctx.currentTime;
+
+        if (type === 'fire') {
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer(0.32);
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(350, now);
+          filter.frequency.exponentialRampToValueAtTime(1600, now + 0.15);
+          filter.frequency.exponentialRampToValueAtTime(220, now + 0.32);
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+          src.start(now);
+          this.tone(160, 0, 0.22, 'sawtooth', 0.16, 55);
+        } else if (type === 'lightning') {
+          this.tone(1400, 0, 0.07, 'sawtooth', 0.18, 420);
+          this.tone(1900, 0.06, 0.09, 'square', 0.15, 300);
+          this.tone(1100, 0.13, 0.12, 'sawtooth', 0.14, 180);
+        } else if (type === 'water') {
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer(0.28);
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(2200, now);
+          filter.frequency.exponentialRampToValueAtTime(480, now + 0.26);
+          filter.Q.value = 3.5;
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.26, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+          src.start(now);
+          this.tone(520, 0, 0.18, 'sine', 0.14, 240);
+        } else if (type === 'grass') {
+          this.tone(1200, 0, 0.09, 'triangle', 0.18, 280);
+          this.tone(1600, 0.08, 0.1, 'triangle', 0.16, 340);
+        } else if (type === 'psychic') {
+          this.tone(320, 0, 0.28, 'sine', 0.18, 920);
+          this.tone(640, 0.05, 0.25, 'triangle', 0.12, 300);
+        } else if (type === 'fighting' || type === 'dragon') {
+          this.tone(180, 0, 0.14, 'sawtooth', 0.24, 55);
+          this.tone(110, 0.06, 0.22, 'square', 0.2, 40);
+        } else if (type === 'darkness') {
+          this.tone(260, 0, 0.24, 'sawtooth', 0.16, 80);
+          this.tone(190, 0.08, 0.22, 'triangle', 0.15, 65);
+        } else if (type === 'metal') {
+          this.tone(1500, 0, 0.12, 'triangle', 0.16, 980);
+          this.tone(2100, 0.04, 0.15, 'sine', 0.12, 1200);
+        } else {
+          this.tone(210, 0, 0.16, 'sawtooth', 0.22, 55);
+          this.tone(130, 0.02, 0.18, 'square', 0.15, 45);
+        }
+
+        if (isSuperEffective) {
+          this.tone(110, 0.08, 0.34, 'sawtooth', 0.26, 38);
+          [784, 1046.5, 1318.5].forEach((f, i) => this.tone(f, 0.14 + i * 0.05, 0.22, 'triangle', 0.14));
+        }
+      },
+
+      ko() {
+        if (!this.enabled || !this.ensureContext()) return;
+        this.tone(360, 0, 0.14, 'square', 0.16, 220);
+        this.tone(240, 0.12, 0.18, 'square', 0.16, 130);
+        this.tone(140, 0.26, 0.32, 'sawtooth', 0.22, 42);
+      },
+
+      prize() {
+        if (!this.enabled || !this.ensureContext()) return;
+        this.tone(987.77, 0, 0.1, 'sine', 0.16);
+        this.tone(1318.51, 0.09, 0.24, 'sine', 0.18);
+      },
+
+      coin(isHeads) {
+        if (!this.enabled || !this.ensureContext()) return;
+        [1500, 1850, 1600, 2000].forEach((f, i) => this.tone(f, i * 0.07, 0.06, 'sine', 0.09));
+        if (isHeads) {
+          this.tone(1046.5, 0.34, 0.12, 'triangle', 0.16);
+          this.tone(1567.98, 0.44, 0.26, 'sine', 0.18);
+        } else {
+          this.tone(330, 0.34, 0.14, 'triangle', 0.14, 220);
+        }
+      },
+
+      retreat() {
+        if (!this.enabled || !this.ensureContext()) return;
+        const ctx = this.ctx, now = ctx.currentTime;
+        const src = ctx.createBufferSource();
+        src.buffer = this.noiseBuffer(0.18);
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1800, now);
+        filter.frequency.exponentialRampToValueAtTime(420, now + 0.17);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+        src.start(now);
+      },
+
+      status() {
+        if (!this.enabled || !this.ensureContext()) return;
+        this.tone(440, 0, 0.09, 'sine', 0.14, 340);
+        this.tone(340, 0.09, 0.09, 'sine', 0.14, 480);
+        this.tone(480, 0.18, 0.14, 'sine', 0.13, 300);
+      },
+
+      turnStart() {
+        if (!this.enabled || !this.ensureContext()) return;
+        this.tone(523.25, 0, 0.12, 'triangle', 0.14);
+        this.tone(659.25, 0.1, 0.22, 'triangle', 0.16);
+      },
+
+      win() {
+        if (!this.enabled || !this.ensureContext()) return;
+        const melody = [
+          [523.25, 0.0, 0.14], [659.25, 0.13, 0.14], [783.99, 0.26, 0.14],
+          [1046.5, 0.4, 0.45], [783.99, 0.4, 0.45]
+        ];
+        melody.forEach(([f, t, d]) => this.tone(f, t, d, 'triangle', 0.16));
+      },
+
+      lose() {
+        if (!this.enabled || !this.ensureContext()) return;
+        const melody = [[392, 0, 0.18], [349.23, 0.18, 0.18], [329.63, 0.36, 0.22], [261.63, 0.58, 0.45]];
+        melody.forEach(([f, t, d]) => this.tone(f, t, d, 'sine', 0.15));
+      },
+
+      click() {
+        if (!this.enabled || !this.ensureContext()) return;
+        this.tone(620, 0, 0.04, 'sine', 0.08, 820);
+      },
+
+      error() {
+        if (!this.enabled || !this.ensureContext()) return;
+        this.tone(200, 0, 0.1, 'sawtooth', 0.12, 150);
+        this.tone(160, 0.1, 0.12, 'sawtooth', 0.12, 120);
+      }
+    };
+
+    function testSoundEffects() {
+      if (!SFX.enabled) SFX.toggle();
+      SFX.evolve();
+      showToast('🔊 효과음이 정상적으로 재생됩니다!');
+    }
+
+    /* =========================================================================
+       2. CARD DATABASE (Full Korean Pokémon TCG 60-Card Pool)
+       ========================================================================= */
+    const TYPE_META = {
+      fire: { label: '불꽃', icon: '🔥', bg: 'type-fire' },
+      lightning: { label: '번개', icon: '⚡', bg: 'type-lightning' },
+      water: { label: '물', icon: '💧', bg: 'type-water' },
+      grass: { label: '풀', icon: '🌿', bg: 'type-grass' },
+      psychic: { label: '초', icon: '🔮', bg: 'type-psychic' },
+      fighting: { label: '격투', icon: '🥊', bg: 'type-fighting' },
+      darkness: { label: '악', icon: '🌙', bg: 'type-darkness' },
+      metal: { label: '강철', icon: '⚙️', bg: 'type-metal' },
+      dragon: { label: '드래곤', icon: '🐉', bg: 'type-dragon' },
+      colorless: { label: '무색', icon: '⭐', bg: 'type-colorless' }
+    };
+
+    const STATUS_META = {
+      poison: { label: '독', icon: '☠️', color: 'bg-purple-600' },
+      burn: { label: '화상', icon: '🔥', color: 'bg-orange-600' },
+      paralyzed: { label: '마비', icon: '⚡', color: 'bg-yellow-500 text-slate-900' },
+      asleep: { label: '잠듦', icon: '💤', color: 'bg-indigo-500' },
+      confused: { label: '혼란', icon: '💫', color: 'bg-pink-600' }
+    };
+
+    function pokeArtUrl(dexId) {
+      return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${dexId}.png`;
+    }
+
+    const EFFECT_BADGE_META = {
+      coin_bonus: { label: '🪙 코인 추가 대미지', cls: 'bg-amber-500/30 text-amber-200 border-amber-400/50' },
+      snipe_bench: { label: '🎯 벤치 저격', cls: 'bg-rose-500/30 text-rose-200 border-rose-400/50' },
+      heal_self: { label: '💚 HP 회복', cls: 'bg-emerald-500/30 text-emerald-200 border-emerald-400/50' },
+      heal60: { label: '💚 HP 회복', cls: 'bg-emerald-500/30 text-emerald-200 border-emerald-400/50' },
+      energy_discard: { label: '🔥 에너지 트래쉬 고화력', cls: 'bg-orange-500/30 text-orange-200 border-orange-400/50' },
+      status_apply: { label: '☠️ 특수상태 부여', cls: 'bg-purple-500/30 text-purple-200 border-purple-400/50' },
+      draw_cards: { label: '🃏 공격 후 드로우', cls: 'bg-sky-500/30 text-sky-200 border-sky-400/50' },
+      draw2: { label: '🃏 공격 후 드로우', cls: 'bg-sky-500/30 text-sky-200 border-sky-400/50' },
+      burning_dark: { label: '💥 프라이즈 연동 대미지', cls: 'bg-red-500/30 text-red-200 border-red-400/50' }
+    };
+
+    let CARDS = {};
+    let cardsLoaded = false;
+
+    async function loadCardsDatabase() {
+      try {
+        const res = await fetch('./cards.json', { cache: 'no-cache' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        CARDS = data.cards || data;
+        cardsLoaded = true;
+        const badge = document.getElementById('cardCountBadge');
+        if (badge) {
+          const total = Object.keys(CARDS).length;
+          const pokeCnt = Object.values(CARDS).filter(c => c.category === 'pokemon').length;
+          badge.textContent = `실제 60장 정식 덱 · 총 ${total}장 카드 (포켓몬 ${pokeCnt}종 · 10속성)`;
+        }
+      } catch (err) {
+        console.error('cards.json 로드 실패:', err);
+        showToast('⚠️ cards.json을 불러오지 못했습니다. 로컬 웹서버(GitHub Pages)로 열어주세요!', true);
+      }
+    }
+
+    /* =========================================================================
+       3. FIVE COMPLETE 60-CARD SAMPLE DECKS (Exact 60 Cards Each)
+       ========================================================================= */
+    const SAMPLE_DECKS = [
+      {
+        id: 'sample_fire', name: '🔥 리자몽 ex 덱', coverDex: 6, color: 'from-orange-500 to-red-600',
+        cards: {
+          charmander: 4, charmeleon: 3, charizard_ex: 3, ponyta: 3, rapidash: 2, torkoal: 3,
+          nest_ball: 4, ultra_ball: 3, rare_candy: 3, potion: 3, switch_card: 2, energy_retrieval: 2,
+          prof_research: 3, nemona: 2, boss_orders: 2, magma_basin: 2, energy_fire: 16
+        }
+      },
+      {
+        id: 'sample_lightning', name: '⚡ 피카츄 ex 덱', coverDex: 25, color: 'from-yellow-400 to-amber-500',
+        cards: {
+          pikachu: 4, raichu: 3, pikachu_ex: 3, magnemite: 3, magneton: 2, magnezone: 1, pachirisu: 2,
+          nest_ball: 4, ultra_ball: 3, electric_gen: 3, potion: 3, switch_card: 2, energy_retrieval: 2,
+          prof_research: 3, nemona: 2, boss_orders: 2, beach_court: 2, energy_lightning: 16
+        }
+      },
+      {
+        id: 'sample_water', name: '💧 거북왕 ex 덱', coverDex: 9, color: 'from-sky-400 to-blue-600',
+        cards: {
+          squirtle: 4, wartortle: 3, blastoise_ex: 3, lapras: 3, staryu: 3, starmie: 2,
+          nest_ball: 4, ultra_ball: 3, rare_candy: 3, potion: 3, switch_card: 2, energy_retrieval: 2,
+          prof_research: 3, nemona: 2, boss_orders: 2, beach_court: 2, energy_water: 16
+        }
+      },
+      {
+        id: 'sample_grass', name: '🌿 이상해꽃 ex 덱', coverDex: 3, color: 'from-emerald-400 to-green-600',
+        cards: {
+          bulbasaur: 4, ivysaur: 3, venusaur_ex: 3, scyther: 3, oddish: 3, gloom: 2,
+          nest_ball: 4, ultra_ball: 3, rare_candy: 3, potion: 3, switch_card: 2, energy_retrieval: 2,
+          prof_research: 3, nemona: 2, boss_orders: 2, beach_court: 2, energy_grass: 16
+        }
+      },
+      {
+        id: 'sample_psychic', name: '🔮 뮤츠 ex 덱', coverDex: 150, color: 'from-purple-500 to-fuchsia-700',
+        cards: {
+          mewtwo_ex: 3, mew_ex: 2, ralts: 4, kirlia: 3, gardevoir: 3, clefairy: 3,
+          nest_ball: 4, ultra_ball: 3, rare_candy: 3, potion: 3, switch_card: 2, energy_retrieval: 2,
+          prof_research: 3, nemona: 2, boss_orders: 2, beach_court: 2, energy_psychic: 16
+        }
+      }
+    ];
+
+    /* =========================================================================
+       4. APP & LOBBY STATE
+       ========================================================================= */
+    let customDecks = [];
+    let selectedMyDeckId = 'sample_fire';
+    let selectedCpuDeckId = 'sample_lightning';
+    let ruleDifficulty = 'easy';
+    let cpuLevel = 'easy';
+    let lobbyTab = 'cpu';
+
+    let netMode = 'cpu';
+    let myRole = 'host';
+    let peer = null;
+    let peerConn = null;
+    let wsConn = null;
+
+    let currentRoomCode = '';
+    let currentWsUrl = '';
+    let actionSeq = 0;
+    let processedActionIds = new Set();
+    let actionPending = false;
+    let hbInterval = null;
+    let lastPongAt = 0;
+    let pingSentAt = 0;
+    let rttMs = 0;
+    let reconnectTimer = null;
+    let promoteModalOpen = false;
+
+    function loadSavedDecks() {
+      try {
+        const raw = localStorage.getItem('ptcg60_custom_decks');
+        if (raw) customDecks = JSON.parse(raw) || [];
+      } catch (e) { customDecks = []; }
+    }
+
+    function getAllDecks() {
+      return [...SAMPLE_DECKS, ...customDecks];
+    }
+
+    function expandDeck(deckObj) {
+      const arr = [];
+      let uid = 0;
+      for (const [cardId, count] of Object.entries(deckObj.cards)) {
+        for (let i = 0; i < count; i++) {
+          if (CARDS[cardId]) arr.push({ uid: `${cardId}_${uid++}_${Math.random().toString(36).slice(2,6)}`, cardId });
+        }
+      }
+      return arr;
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showToast(msg, isError = false) {
+      if (isError) SFX.error();
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastText').textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-4');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-4');
+      }, 2600);
+    }
+
+    function renderLobbyDecks() {
+      const decks = getAllDecks();
+      const renderGrid = (containerId, selectedId, onSelect) => {
+        const el = document.getElementById(containerId);
+        el.innerHTML = '';
+        decks.forEach(d => {
+          const isSel = d.id === selectedId;
+          const total = Object.values(d.cards).reduce((s, n) => s + n, 0);
+          const btn = document.createElement('button');
+          btn.className = `relative rounded-xl p-2.5 text-left transition border-2 flex flex-col items-center gap-1 bg-gradient-to-br ${d.color || 'from-slate-600 to-slate-800'} ${isSel ? 'border-yellow-300 ring-2 ring-yellow-300 scale-[1.02]' : 'border-transparent opacity-80 hover:opacity-100'}`;
+          btn.onclick = () => { SFX.click(); onSelect(d.id); };
+          btn.innerHTML = `
+            <img src="${pokeArtUrl(d.coverDex || 25)}" onerror="this.style.display='none'" class="w-14 h-14 object-contain drop-shadow-md" alt="${d.name}" />
+            <div class="text-[11px] sm:text-xs font-black text-white text-center leading-tight drop-shadow">${d.name}</div>
+            <div class="text-[10px] px-1.5 py-0.5 rounded bg-black/40 text-yellow-200 font-bold">${total}장</div>
+          `;
+          el.appendChild(btn);
+        });
+      };
+
+      renderGrid('myDeckGrid', selectedMyDeckId, (id) => { selectedMyDeckId = id; renderLobbyDecks(); });
+      renderGrid('cpuDeckGrid', selectedCpuDeckId, (id) => { selectedCpuDeckId = id; renderLobbyDecks(); });
+    }
+
+    function setRuleDifficulty(diff) {
+      ruleDifficulty = diff;
+      document.getElementById('diffEasyBtn').className = diff === 'easy'
+        ? 'p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-950/50 text-left transition'
+        : 'p-3.5 rounded-xl border-2 border-slate-700 bg-slate-900/50 text-left transition';
+      document.getElementById('diffStdBtn').className = diff === 'standard'
+        ? 'p-3.5 rounded-xl border-2 border-purple-400 bg-purple-950/50 text-left transition'
+        : 'p-3.5 rounded-xl border-2 border-slate-700 bg-slate-900/50 text-left transition';
+      document.getElementById('diffEasyBadge').classList.toggle('hidden', diff !== 'easy');
+      document.getElementById('diffStdBadge').classList.toggle('hidden', diff !== 'standard');
+    }
+
+    function setCpuLevel(lvl) {
+      cpuLevel = lvl;
+      document.getElementById('cpuEasyBtn').className = lvl === 'easy'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-300';
+      document.getElementById('cpuNormalBtn').className = lvl === 'normal'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-300';
+    }
+
+    function selectLobbyTab(tab) {
+      lobbyTab = tab;
+      ['cpu', 'p2p', 'ws'].forEach(t => {
+        const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+        const panel = document.getElementById('panel' + t.charAt(0).toUpperCase() + t.slice(1));
+        btn.className = t === tab
+          ? 'py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm bg-blue-600 text-white shadow'
+          : 'py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-700 text-slate-300 hover:bg-slate-600';
+        panel.classList.toggle('hidden', t !== tab);
+        if (t === tab) panel.classList.add('flex');
+      });
+    }
+
+    /* =========================================================================
+       5. NETWORKING (Host-Authoritative Sync, Heartbeat & Reconnection Defense)
+       ========================================================================= */
+    function saveSessionInfo() {
+      try {
+        sessionStorage.setItem('ptcg60_session', JSON.stringify({
+          netMode, myRole, roomCode: currentRoomCode, wsUrl: currentWsUrl
+        }));
+      } catch (e) {}
+    }
+
+    function clearSessionInfo() {
+      try { sessionStorage.removeItem('ptcg60_session'); } catch (e) {}
+    }
+
+    function updateConnBadge(state, ms = null) {
+      const badge = document.getElementById('netConnBadge');
+      if (!badge) return;
+      if (netMode === 'cpu') {
+        badge.classList.add('hidden');
+        return;
+      }
+      badge.classList.remove('hidden');
+      if (state === 'connected') {
+        badge.className = 'px-2 py-0.5 rounded-lg bg-emerald-950/90 border border-emerald-500/50 text-emerald-300 text-[11px] font-bold';
+        badge.textContent = ms !== null ? `🟢 연결됨 (${ms}ms)` : '🟢 연결됨';
+      } else if (state === 'reconnecting') {
+        badge.className = 'px-2 py-0.5 rounded-lg bg-amber-950/90 border border-amber-500/50 text-amber-300 text-[11px] font-bold';
+        badge.textContent = '🟡 재연결 중...';
+      } else {
+        badge.className = 'px-2 py-0.5 rounded-lg bg-rose-950/90 border border-rose-500/50 text-rose-300 text-[11px] font-bold';
+        badge.textContent = '🔴 연결 끊김';
+      }
+    }
+
+    function startHeartbeat() {
+      stopHeartbeat();
+      if (netMode === 'cpu') return;
+      lastPongAt = Date.now();
+      updateConnBadge('connected', rttMs || 15);
+      hbInterval = setInterval(() => {
+        if (netMode === 'cpu') { stopHeartbeat(); return; }
+        const now = Date.now();
+        if (now - lastPongAt > 8500) {
+          updateConnBadge('reconnecting');
+          if (G && !document.getElementById('viewBattle').classList.contains('hidden')) {
+            showReconnectOverlay('응답이 8초 이상 지연되어 재연결을 시도하고 있습니다...');
+          }
+          attemptReconnect(false);
+        }
+        pingSentAt = now;
+        sendNet({ type: 'PING', ts: now });
+      }, 3000);
+    }
+
+    function stopHeartbeat() {
+      if (hbInterval) { clearInterval(hbInterval); hbInterval = null; }
+      if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+    }
+
+    function showReconnectOverlay(desc) {
+      if (desc) document.getElementById('reconnectDesc').textContent = desc;
+      document.getElementById('reconnectOverlay').classList.remove('hidden');
+    }
+
+    function hideReconnectOverlay() {
+      document.getElementById('reconnectOverlay').classList.add('hidden');
+    }
+
+    function attemptReconnect(manual = false) {
+      if (netMode === 'cpu') return;
+      if (manual) showToast('🔄 재접속 및 상태 동기화를 시도합니다...');
+      updateConnBadge('reconnecting');
+
+      if (netMode === 'p2p' && myRole === 'guest' && currentRoomCode) {
+        if (peer && !peer.destroyed) {
+          try {
+            const conn = peer.connect('ptcg60-room-' + currentRoomCode, { reliable: true });
+            peerConn = conn;
+            setupPeerHandlers(conn, true);
+          } catch (e) {}
+        } else {
+          joinP2PRoom(currentRoomCode, true);
+        }
+      } else if (netMode === 'p2p' && myRole === 'host' && peerConn && peerConn.open) {
+        sendSanitizedSync();
+      } else if (netMode === 'ws' && currentWsUrl) {
+        if (!wsConn || wsConn.readyState !== 1) {
+          connectWs(myRole, true);
+        } else if (myRole === 'guest') {
+          sendNet({ type: 'REQ_SYNC' });
+        } else {
+          sendSanitizedSync();
+        }
+      }
+    }
+
+    function createP2PRoom() {
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      currentRoomCode = code;
+      const peerId = 'ptcg60-room-' + code;
+      document.getElementById('p2pHostStatus').innerHTML = `⏳ 방 생성 중...`;
+      if (peer) peer.destroy();
+      peer = new Peer(peerId);
+      peer.on('open', () => {
+        SFX.turnStart();
+        document.getElementById('p2pHostStatus').innerHTML = `✅ 방 코드: <strong class="text-2xl text-yellow-300 tracking-widest ml-1">${code}</strong> (상대 대기 중)`;
+      });
+      peer.on('connection', (conn) => {
+        peerConn = conn;
+        netMode = 'p2p';
+        myRole = 'host';
+        saveSessionInfo();
+        setupPeerHandlers(conn, false);
+        showToast('상대방이 연결되었습니다!');
+      });
+      peer.on('error', (err) => {
+        SFX.error();
+        document.getElementById('p2pHostStatus').textContent = '연결 오류: ' + err.type;
+      });
+    }
+
+    function joinP2PRoom(overrideCode = null, isReconnect = false) {
+      const code = overrideCode || document.getElementById('p2pCodeInput').value.trim();
+      if (code.length !== 4) { showToast('4자리 숫자를 입력해 주세요.', true); return; }
+      currentRoomCode = code;
+      if (!isReconnect) document.getElementById('p2pGuestStatus').textContent = '⏳ 방에 연결하는 중...';
+      if (peer) peer.destroy();
+      peer = new Peer();
+      peer.on('open', () => {
+        const conn = peer.connect('ptcg60-room-' + code, { reliable: true });
+        peerConn = conn;
+        netMode = 'p2p';
+        myRole = 'guest';
+        saveSessionInfo();
+        setupPeerHandlers(conn, isReconnect);
+      });
+      peer.on('error', () => {
+        if (!isReconnect) {
+          SFX.error();
+          document.getElementById('p2pGuestStatus').textContent = '❌ 방을 찾을 수 없습니다. 코드를 확인하세요.';
+        }
+      });
+    }
+
+    function setupPeerHandlers(conn, isReconnect = false) {
+      conn.on('open', () => {
+        lastPongAt = Date.now();
+        updateConnBadge('connected');
+        hideReconnectOverlay();
+        startHeartbeat();
+        if (myRole === 'guest') {
+          if (isReconnect || G) {
+            conn.send({ type: 'REQ_SYNC' });
+          } else {
+            const myDeck = getAllDecks().find(d => d.id === selectedMyDeckId) || SAMPLE_DECKS[0];
+            conn.send({ type: 'GUEST_READY', deck: myDeck });
+          }
+        } else if (myRole === 'host' && G) {
+          sendSanitizedSync();
+        }
+      });
+      conn.on('data', (msg) => handleNetMessage(msg));
+      conn.on('close', () => {
+        updateConnBadge('disconnected');
+        if (G && G.phase !== 'gameover') {
+          showReconnectOverlay('상대방과의 연결이 끊어졌습니다. 재접속을 시도해 주세요.');
+        }
+      });
+    }
+
+    function connectWs(role, isReconnect = false) {
+      const url = currentWsUrl || document.getElementById('wsUrlInput').value.trim();
+      const room = currentRoomCode || document.getElementById('wsRoomInput').value.trim() || '1234';
+      if (!url.startsWith('ws')) { showToast('ws:// 로 시작하는 서버 주소를 입력하세요.', true); return; }
+      currentWsUrl = url;
+      currentRoomCode = room;
+      if (!isReconnect) document.getElementById('wsStatus').textContent = '⏳ 로컬 서버에 연결 중...';
+      try {
+        if (wsConn) wsConn.close();
+        wsConn = new WebSocket(url);
+        netMode = 'ws';
+        myRole = role;
+        saveSessionInfo();
+        wsConn.onopen = () => {
+          lastPongAt = Date.now();
+          updateConnBadge('connected');
+          hideReconnectOverlay();
+          startHeartbeat();
+          if (!isReconnect) {
+            SFX.turnStart();
+            document.getElementById('wsStatus').textContent = `✅ 서버 연결 완료! 방 [${room}] 대기 중...`;
+          }
+          wsConn.send(JSON.stringify({ type: 'JOIN', room, role }));
+          if (role === 'guest') {
+            if (isReconnect || G) {
+              wsConn.send(JSON.stringify({ type: 'REQ_SYNC', room }));
+            } else {
+              const myDeck = getAllDecks().find(d => d.id === selectedMyDeckId) || SAMPLE_DECKS[0];
+              wsConn.send(JSON.stringify({ type: 'GUEST_READY', room, deck: myDeck }));
+            }
+          } else if (role === 'host' && G) {
+            sendSanitizedSync();
+          }
+        };
+        wsConn.onmessage = (ev) => {
+          try { handleNetMessage(JSON.parse(ev.data)); } catch (e) {}
+        };
+        wsConn.onclose = () => {
+          updateConnBadge('disconnected');
+          if (G && G.phase !== 'gameover') {
+            showReconnectOverlay('로컬 Wi-Fi 서버와의 연결이 끊어졌습니다.');
+          }
+        };
+        wsConn.onerror = () => {
+          if (!isReconnect) {
+            SFX.error();
+            document.getElementById('wsStatus').textContent = '❌ 로컬 서버에 연결할 수 없습니다. IP와 서버 실행 여부를 확인하세요.';
+          }
+        };
+      } catch (e) {
+        if (!isReconnect) {
+          SFX.error();
+          document.getElementById('wsStatus').textContent = '❌ 연결 실패';
+        }
+      }
+    }
+
+    function sendNet(msg) {
+      if (netMode === 'p2p' && peerConn && peerConn.open) {
+        peerConn.send(msg);
+      } else if (netMode === 'ws' && wsConn && wsConn.readyState === 1) {
+        const room = currentRoomCode || document.getElementById('wsRoomInput').value.trim() || '1234';
+        wsConn.send(JSON.stringify({ ...msg, room }));
+      }
+    }
+
+    function sanitizeStateForGuest(state) {
+      const clone = JSON.parse(JSON.stringify(state));
+      const host = clone.players[0];
+      const guest = clone.players[1];
+      host.hand = host.hand.map((_, i) => ({ uid: `hidden_h_${i}`, hidden: true }));
+      host.deck = host.deck.map((_, i) => ({ uid: `hidden_d0_${i}`, hidden: true }));
+      host.prizes = host.prizes.map((_, i) => ({ uid: `hidden_p0_${i}`, hidden: true }));
+      guest.deck = guest.deck.map((_, i) => ({ uid: `hidden_d1_${i}`, hidden: true }));
+      guest.prizes = guest.prizes.map((_, i) => ({ uid: `hidden_p1_${i}`, hidden: true }));
+      if (clone.phase === 'setup') {
+        if (host.active) host.active = { uid: 'hidden_act', hidden: true };
+        host.bench = host.bench.map((_, i) => ({ uid: `hidden_b_${i}`, hidden: true }));
+      }
+      return clone;
+    }
+
+    function sendSanitizedSync(sfxEvent = null) {
+      if (netMode === 'cpu' || myRole !== 'host' || !G) return;
+      G.stateVersion = (G.stateVersion || 0) + 1;
+      sendNet({
+        type: 'STATE_SYNC',
+        stateVersion: G.stateVersion,
+        state: sanitizeStateForGuest(G),
+        sfx: sfxEvent
+      });
+    }
+
+    function playRemoteSfx(sfxEvent) {
+      if (!sfxEvent) return;
+      if (sfxEvent.name === 'attack') SFX.attack(sfxEvent.type, sfxEvent.isSuper);
+      else if (typeof SFX[sfxEvent.name] === 'function') SFX[sfxEvent.name]();
+    }
+
+    function dispatchAction(actionType, payload = {}) {
+      if (netMode === 'cpu' || myRole === 'host') {
+        applyAuthoritativeAction(myIdx(), actionType, payload);
+      } else {
+        if (actionPending) {
+          showToast('호스트 응답을 기다리는 중입니다...');
+          return;
+        }
+        actionPending = true;
+        const actionId = `g_${Date.now()}_${++actionSeq}`;
+        sendNet({ type: 'ACTION', actionId, actionType, payload });
+        setTimeout(() => { actionPending = false; }, 2500);
+      }
+    }
+
+    function handleNetMessage(msg) {
+      if (!msg || !msg.type) return;
+
+      if (msg.type === 'PING') {
+        lastPongAt = Date.now();
+        sendNet({ type: 'PONG', ts: msg.ts });
+        return;
+      }
+      if (msg.type === 'PONG') {
+        lastPongAt = Date.now();
+        rttMs = Math.max(1, lastPongAt - (msg.ts || pingSentAt));
+        updateConnBadge('connected', rttMs);
+        hideReconnectOverlay();
+        return;
+      }
+
+      if (msg.type === 'GUEST_READY' && myRole === 'host') {
+        const hostDeck = getAllDecks().find(d => d.id === selectedMyDeckId) || SAMPLE_DECKS[0];
+        processedActionIds.clear();
+        initBattleState(hostDeck, msg.deck, 'multi');
+        sendSanitizedSync({ name: 'draw' });
+      } else if (msg.type === 'REQ_SYNC' && myRole === 'host' && G) {
+        sendSanitizedSync();
+      } else if (msg.type === 'ACTION' && myRole === 'host' && G) {
+        if (processedActionIds.has(msg.actionId)) {
+          sendSanitizedSync();
+          return;
+        }
+        processedActionIds.add(msg.actionId);
+        applyAuthoritativeAction(1, msg.actionType, msg.payload || {});
+      } else if (msg.type === 'STATE_SYNC' && myRole === 'guest') {
+        actionPending = false;
+        if (G && msg.stateVersion && G.stateVersion && msg.stateVersion < G.stateVersion) return;
+        G = msg.state;
+        showView('battle');
+        hideReconnectOverlay();
+        playRemoteSfx(msg.sfx);
+        renderBattle();
+        if (G.phase === 'gameover') showGameOverModal();
+      } else if (msg.type === 'ACTION_REJECTED' && myRole === 'guest') {
+        actionPending = false;
+        showToast(msg.reason || '실행할 수 없는 행동입니다.', true);
+      }
+    }
+
+    function syncStateToPeer(sfxEvent = null) {
+      if (myRole === 'host' && (netMode === 'p2p' || netMode === 'ws')) {
+        sendSanitizedSync(sfxEvent);
+      }
+    }
+
+    function openWsScriptModal() { document.getElementById('wsScriptModal').classList.remove('hidden'); }
+    function closeWsScriptModal() { document.getElementById('wsScriptModal').classList.add('hidden'); }
+    function copyWsServerCode() {
+      const ta = document.getElementById('wsServerCode');
+      ta.select();
+      document.execCommand('copy');
+      SFX.trainer();
+      showToast('📋 로컬 서버 코드가 복사되었습니다!');
+    }
+
+    /* =========================================================================
+       6. FULL 60-CARD OFFICIAL RULES ENGINE
+       ========================================================================= */
+    let G = null;
+
+    function myIdx() { return (netMode === 'cpu' || myRole === 'host') ? 0 : 1; }
+    function oppIdx() { return 1 - myIdx(); }
+
+    function createPokemonInstance(cardObj, turnPlaced) {
+      const def = CARDS[cardObj.cardId];
+      return {
+        uid: cardObj.uid,
+        cardId: cardObj.cardId,
+        hp: def.hp,
+        maxHp: def.hp,
+        energies: [],
+        status: null,
+        turnPlaced
+      };
+    }
+
+    function startCpuGame() {
+      if (!cardsLoaded) { showToast('카드 데이터를 불러오는 중입니다...', true); return; }
+      netMode = 'cpu';
+      myRole = 'host';
+      const pDeck = getAllDecks().find(d => d.id === selectedMyDeckId) || SAMPLE_DECKS[0];
+      const cDeck = getAllDecks().find(d => d.id === selectedCpuDeckId) || SAMPLE_DECKS[1];
+      initBattleState(pDeck, cDeck, 'cpu');
+    }
+
+    function initBattleState(deck0, deck1, mode) {
+      const createPlayer = (deckObj, name) => {
+        let deck = shuffle(expandDeck(deckObj));
+        let hand = [];
+        let mulligans = 0;
+        while (true) {
+          hand = deck.splice(0, 7);
+          const hasBasic = hand.some(c => CARDS[c.cardId].category === 'pokemon' && CARDS[c.cardId].stage === 0);
+          if (hasBasic || mulligans > 10) break;
+          deck = shuffle([...deck, ...hand]);
+          mulligans++;
+        }
+        const prizes = deck.splice(0, 6);
+        return { name, deck, hand, prizes, discard: [], active: null, bench: [], ready: false, mulligans };
+      };
+
+      const p0 = createPlayer(deck0, mode === 'cpu' ? '나' : '플레이어 1');
+      const p1 = createPlayer(deck1, mode === 'cpu' ? `CPU (${cpuLevel === 'easy' ? '쉬움' : '보통'})` : '플레이어 2');
+
+      for (let i = 0; i < p0.mulligans && p1.deck.length > 0; i++) p1.hand.push(p1.deck.shift());
+      for (let i = 0; i < p1.mulligans && p0.deck.length > 0; i++) p0.hand.push(p0.deck.shift());
+
+      G = {
+        mode,
+        difficulty: ruleDifficulty,
+        stateVersion: 1,
+        phase: 'setup',
+        promotePlayerIdx: null,
+        pendingEndTurnAfterPromote: false,
+        turn: 1,
+        currentPlayer: 0,
+        energyAttachedThisTurn: false,
+        supporterPlayedThisTurn: false,
+        retreatedThisTurn: false,
+        stadium: null,
+        players: [p0, p1],
+        logs: [`🎴 배틀 시작! (${ruleDifficulty === 'easy' ? '쉬움 모드' : '정식 모드'})`],
+        winner: null,
+        winReason: ''
+      };
+
+      if (p0.mulligans > 0) addLog(`${p0.name} 멀리건 ${p0.mulligans}회 → 상대 +${p0.mulligans}장 드로우`);
+      if (p1.mulligans > 0) addLog(`${p1.name} 멀리건 ${p1.mulligans}회 → 상대 +${p1.mulligans}장 드로우`);
+
+      if (mode === 'cpu') autoSetupCpu();
+
+      showView('battle');
+      SFX.draw();
+      renderBattle();
+    }
+
+    function autoSetupCpu() {
+      const cpu = G.players[1];
+      const basics = cpu.hand.filter(c => CARDS[c.cardId].category === 'pokemon' && CARDS[c.cardId].stage === 0);
+      basics.sort((a, b) => CARDS[b.cardId].hp - CARDS[a.cardId].hp);
+      if (basics.length > 0) {
+        const act = basics[0];
+        cpu.hand = cpu.hand.filter(c => c.uid !== act.uid);
+        cpu.active = createPokemonInstance(act, 0);
+        basics.slice(1, 6).forEach(b => {
+          cpu.hand = cpu.hand.filter(c => c.uid !== b.uid);
+          cpu.bench.push(createPokemonInstance(b, 0));
+        });
+      }
+      cpu.ready = true;
+    }
+
+    function addLog(text) {
+      if (!G) return;
+      G.logs.unshift(`[턴 ${G.turn}] ${text}`);
+      if (G.logs.length > 60) G.logs.pop();
+    }
+
+    function finishSetup() {
+      const me = G.players[myIdx()];
+      if (!me.active) {
+        showToast('배틀필드에 기본 포켓몬을 1마리 놓아야 합니다!', true);
+        return;
+      }
+      dispatchAction('READY_SETUP');
+    }
+
+    function startTurn(pIdx) {
+      G.currentPlayer = pIdx;
+      G.energyAttachedThisTurn = false;
+      G.supporterPlayedThisTurn = false;
+      G.retreatedThisTurn = false;
+
+      const p = G.players[pIdx];
+      if (p.deck.length === 0) {
+        declareWinner(1 - pIdx, `${p.name}의 덱에 뽑을 카드가 없습니다! (덱 아웃)`);
+        return;
+      }
+      p.hand.push(p.deck.shift());
+      addLog(`${p.name}의 턴 시작 (카드 1장 드로우)`);
+      if (pIdx === myIdx()) SFX.turnStart();
+      else SFX.draw();
+      syncStateToPeer({ name: pIdx === 1 ? 'turnStart' : 'draw' });
+      renderBattle();
+
+      if (G.mode === 'cpu' && pIdx === 1 && G.phase === 'play') {
+        setTimeout(runCpuTurn, 850);
+      }
+    }
+
+    function endMyTurn() {
+      if (G.phase !== 'play' || G.currentPlayer !== myIdx()) return;
+      dispatchAction('END_TURN');
+    }
+
+    async function endTurnProcess() {
+      if (G.difficulty === 'standard') {
+        for (let idx of [G.currentPlayer, 1 - G.currentPlayer]) {
+          const p = G.players[idx];
+          if (!p.active || !p.active.status) continue;
+          const st = p.active.status;
+          if (st === 'poison') {
+            p.active.hp -= 10;
+            SFX.status();
+            addLog(`☠️ 독 대미지! ${CARDS[p.active.cardId].name} -10 HP`);
+          } else if (st === 'burn') {
+            p.active.hp -= 20;
+            SFX.status();
+            const heads = await flipCoinAnimated('화상 회복 코인');
+            if (heads) { p.active.status = null; addLog(`🔥 화상 회복!`); }
+            else addLog(`🔥 화상 지속 (-20 HP)`);
+          } else if (st === 'asleep') {
+            const heads = await flipCoinAnimated('잠듦 깨어나기 코인');
+            if (heads) { p.active.status = null; addLog(`💤 잠에서 깨어났다!`); }
+          } else if (st === 'paralyzed' && idx === G.currentPlayer) {
+            p.active.status = null;
+            addLog(`⚡ 마비가 풀렸다!`);
+          }
+          if (p.active.hp <= 0) {
+            handleKnockout(idx);
+            if (G.phase === 'gameover') return;
+          }
+        }
+      }
+
+      G.turn++;
+      startTurn(1 - G.currentPlayer);
+    }
+
+    function canAffordAttack(pokeInst, atk) {
+      const pool = [...pokeInst.energies];
+      const colorlessNeeded = [];
+      for (const req of atk.cost) {
+        if (req === 'colorless') colorlessNeeded.push(req);
+        else {
+          const idx = pool.indexOf(req);
+          if (idx === -1) return false;
+          pool.splice(idx, 1);
+        }
+      }
+      return pool.length >= colorlessNeeded.length;
+    }
+
+    function showDamagePopup(targetElId, dmg, isSuper) {
+      const el = document.getElementById(targetElId);
+      if (!el) return;
+      el.classList.add('hit-shake');
+      setTimeout(() => el.classList.remove('hit-shake'), 500);
+
+      const pop = document.createElement('div');
+      pop.className = 'dmg-float text-center';
+      pop.innerHTML = `
+        <div class="text-2xl sm:text-3xl font-black ${isSuper ? 'text-yellow-300' : 'text-rose-400'} drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">-${dmg}</div>
+        ${isSuper ? `<div class="text-[11px] font-black bg-rose-600 text-white px-2 py-0.5 rounded-full shadow">약점 ×2!</div>` : ''}
+      `;
+      el.appendChild(pop);
+      setTimeout(() => pop.remove(), 1100);
+    }
+
+    /* =========================================================================
+       6B. MODULAR ATTACK EFFECT ENGINE
+       ========================================================================= */
+    const ATTACK_EFFECT_ENGINE = {
+      normalize(atk) {
+        if (atk.effect === 'draw2') return { tag: 'draw_cards', params: { count: 2 } };
+        if (atk.effect === 'heal60') return { tag: 'heal_self', params: { amount: 60 } };
+        if (!atk.effect && atk.status) return { tag: 'status_apply', params: { status: atk.status, coin: !!atk.statusCoin } };
+        return { tag: atk.effect || null, params: atk.effectParams || {} };
+      },
+
+      async computeDamage(atk, ctx) {
+        const { tag, params } = this.normalize(atk);
+        let dmg = atk.dmg || 0;
+        const notes = [];
+
+        if (tag === 'burning_dark') {
+          const perPrize = params.perPrize || 30;
+          const extra = (6 - ctx.defender.prizes.length) * perPrize;
+          dmg += extra;
+          if (extra > 0) notes.push(`버닝다크 +${extra}`);
+        } else if (tag === 'coin_bonus') {
+          const flips = Math.min(4, Math.max(1, params.flips || 1));
+          const bonus = params.bonus || 30;
+          let heads = 0;
+          for (let i = 0; i < flips; i++) {
+            const label = flips > 1 ? `${atk.name} 코인 (${i + 1}/${flips})` : `${atk.name} 코인 판정`;
+            if (await flipCoinAnimated(label)) heads++;
+          }
+          if (params.mode === 'multiply') {
+            dmg = heads * bonus;
+            notes.push(`앞면 ${heads}회 × ${bonus}`);
+          } else {
+            dmg += heads * bonus;
+            if (heads > 0) notes.push(`코인 앞면 +${heads * bonus}`);
+          }
+        }
+        return { dmg, notes };
+      },
+
+      async applyAfterHit(atk, ctx) {
+        const { tag, params } = this.normalize(atk);
+        const { attacker, defender, act, def, cardDef, defCard, attackerIdx } = ctx;
+        if (!tag) return;
+
+        if (tag === 'draw_cards') {
+          const cnt = params.count || 2;
+          let drawn = 0;
+          for (let i = 0; i < cnt && attacker.deck.length > 0; i++) {
+            attacker.hand.push(attacker.deck.shift());
+            drawn++;
+          }
+          if (drawn > 0) {
+            SFX.draw();
+            addLog(`🃏 ${attacker.name} 카드 ${drawn}장 드로우!`);
+          }
+        } else if (tag === 'heal_self') {
+          const amount = params.amount || 60;
+          act.hp = Math.min(act.maxHp, act.hp + amount);
+          SFX.energy();
+          addLog(`💚 ${cardDef.name} HP ${amount} 회복!`);
+        } else if (tag === 'energy_discard') {
+          const cnt = params.count || 1;
+          let discarded = 0;
+          for (let i = 0; i < cnt && act.energies.length > 0; i++) {
+            act.energies.pop();
+            discarded++;
+          }
+          if (discarded > 0) {
+            addLog(`🔥 ${cardDef.name} 에너지 ${discarded}개 트래쉬!`);
+          }
+        } else if (tag === 'snipe_bench') {
+          const benchDmg = params.dmg || 20;
+          if (defender.bench.length > 0) {
+            const targets = params.all
+              ? [...defender.bench]
+              : [[...defender.bench].sort((a, b) => a.hp - b.hp)[0]];
+            for (const b of targets) {
+              b.hp -= benchDmg;
+              const bDef = CARDS[b.cardId];
+              addLog(`🎯 벤치 저격! 상대 벤치 ${bDef.name}에게 ${benchDmg} 대미지!`);
+            }
+            // 벤치 기절 처리
+            for (let i = defender.bench.length - 1; i >= 0; i--) {
+              const b = defender.bench[i];
+              if (b.hp <= 0) {
+                const koCard = CARDS[b.cardId];
+                const prizeCount = koCard.isEx ? 2 : 1;
+                defender.bench.splice(i, 1);
+                defender.discard.push({ uid: b.uid, cardId: b.cardId });
+                SFX.ko();
+                addLog(`💥 벤치의 ${koCard.name} 기절! ${attacker.name} 프라이즈 ${prizeCount}장 획득!`);
+                for (let k = 0; k < prizeCount && attacker.prizes.length > 0; k++) {
+                  attacker.hand.push(attacker.prizes.shift());
+                }
+                if (attacker.prizes.length === 0) {
+                  declareWinner(attackerIdx, `${attacker.name}이(가) 프라이즈 6장을 모두 획득했습니다!`);
+                  return;
+                }
+              }
+            }
+          }
+        } else if (tag === 'status_apply') {
+          const status = params.status;
+          if (G.difficulty === 'standard' && status && STATUS_META[status] && def.hp > 0) {
+            if (params.coin) {
+              const heads = await flipCoinAnimated(`${STATUS_META[status].label} 판정`);
+              if (heads) {
+                def.status = status;
+                SFX.status();
+                addLog(`${STATUS_META[status].icon} ${defCard.name} ${STATUS_META[status].label}!`);
+              }
+            } else {
+              def.status = status;
+              SFX.status();
+              addLog(`${STATUS_META[status].icon} ${defCard.name} ${STATUS_META[status].label}!`);
+            }
+          }
+        }
+      }
+    };
+
+    async function executeAttack(attackerIdx, atkIdx) {
+      const attacker = G.players[attackerIdx];
+      const defender = G.players[1 - attackerIdx];
+      const act = attacker.active;
+      const def = defender.active;
+      if (!act || !def) return;
+
+      const cardDef = CARDS[act.cardId];
+      const atk = cardDef.attacks[atkIdx];
+
+      if (G.turn === 1 && attackerIdx === 0) {
+        showToast('선공 첫 턴에는 공격할 수 없습니다!', true);
+        return;
+      }
+      if (!canAffordAttack(act, atk)) {
+        showToast('에너지가 부족합니다!', true);
+        return;
+      }
+
+      if (G.difficulty === 'standard') {
+        if (act.status === 'asleep') { showToast('잠들어 있어서 공격할 수 없습니다!', true); return; }
+        if (act.status === 'paralyzed') { showToast('마비되어 공격할 수 없습니다!', true); return; }
+        if (act.status === 'confused') {
+          const heads = await flipCoinAnimated('혼란 공격 판정');
+          if (!heads) {
+            act.hp -= 30;
+            SFX.status();
+            addLog(`💫 혼란 자해! ${cardDef.name} 자신에게 30 대미지`);
+            if (act.hp <= 0) handleKnockout(attackerIdx);
+            if (G.phase !== 'gameover') endTurnProcess();
+            return;
+          }
+        }
+      }
+
+      const effCtx = { attacker, defender, act, def, cardDef, defCard: CARDS[def.cardId], attackerIdx };
+      const preResult = await ATTACK_EFFECT_ENGINE.computeDamage(atk, effCtx);
+      let dmg = preResult.dmg;
+      let note = preResult.notes.length ? ` (${preResult.notes.join(', ')})` : '';
+
+      if (G.difficulty === 'standard' && G.stadium === 'magma_basin' && cardDef.type === 'fire') {
+        dmg += 20;
+      }
+
+      const defCard = CARDS[def.cardId];
+      let isSuper = false;
+      if (dmg > 0 && defCard.weakness && defCard.weakness === cardDef.type) {
+        dmg *= 2;
+        isSuper = true;
+        note += ' (약점 ×2!)';
+      }
+      if (dmg > 0 && G.difficulty === 'standard' && defCard.resistance && defCard.resistance === cardDef.type) {
+        dmg = Math.max(0, dmg - 30);
+        note += ' (저항 -30)';
+      }
+
+      def.hp -= dmg;
+      SFX.attack(cardDef.type, isSuper);
+      addLog(`⚔️ ${cardDef.name}의 [${atk.name}]! ${defCard.name}에게 ${dmg} 대미지${note}`);
+      if (dmg > 0) showDamagePopup(1 - attackerIdx === myIdx() ? 'myActive' : 'oppActive', dmg, isSuper);
+
+      await ATTACK_EFFECT_ENGINE.applyAfterHit(atk, effCtx);
+      if (G.phase === 'gameover') return;
+
+      renderBattle();
+      await new Promise(r => setTimeout(r, 420));
+
+      if (def.hp <= 0) {
+        handleKnockout(1 - attackerIdx, true);
+      }
+      if (G.phase === 'play') {
+        endTurnProcess();
+      }
+    }
+
+    function handleKnockout(koPlayerIdx, endTurnAfter = false) {
+      const victim = G.players[koPlayerIdx];
+      const winner = G.players[1 - koPlayerIdx];
+      const koCard = CARDS[victim.active.cardId];
+      const prizeCount = koCard.isEx ? 2 : 1;
+
+      SFX.ko();
+      addLog(`💥 ${koCard.name} 기절! ${winner.name} 프라이즈 ${prizeCount}장 획득!`);
+      victim.discard.push({ uid: victim.active.uid, cardId: victim.active.cardId });
+      victim.active = null;
+
+      for (let i = 0; i < prizeCount; i++) {
+        if (winner.prizes.length > 0) winner.hand.push(winner.prizes.shift());
+      }
+      setTimeout(() => SFX.prize(), 360);
+
+      if (winner.prizes.length === 0) {
+        declareWinner(1 - koPlayerIdx, `${winner.name}이(가) 프라이즈 6장을 모두 획득했습니다!`);
+        return;
+      }
+      if (victim.bench.length === 0) {
+        declareWinner(1 - koPlayerIdx, `${victim.name}의 필드에 남은 포켓몬이 없습니다!`);
+        return;
+      }
+
+      if (G.mode === 'cpu' && koPlayerIdx === 1) {
+        victim.bench.sort((a, b) => b.hp - a.hp);
+        victim.active = victim.bench.shift();
+        addLog(`🔄 CPU가 ${CARDS[victim.active.cardId].name}을(를) 배틀필드로 내보냈다!`);
+      } else {
+        G.phase = 'promote';
+        G.promotePlayerIdx = koPlayerIdx;
+        G.pendingEndTurnAfterPromote = endTurnAfter;
+      }
+      syncStateToPeer({ name: 'ko' });
+      renderBattle();
+    }
+
+    function promptPromoteBench() {
+      if (promoteModalOpen) return;
+      const me = G.players[myIdx()];
+      if (!me || me.bench.length === 0) return;
+      promoteModalOpen = true;
+      openPicker('배틀필드로 내보낼 포켓몬 선택', '기절한 포켓몬 대신 싸울 벤치 포켓몬을 골라주세요.', me.bench.map((b, i) => ({
+        cardId: b.cardId,
+        sub: `HP ${b.hp}/${b.maxHp} · ⚡${b.energies.length}`,
+        onClick: () => {
+          promoteModalOpen = false;
+          closePickerModal();
+          dispatchAction('PROMOTE_BENCH', { benchIdx: i });
+        }
+      })), false);
+    }
+
+    function showGameOverModal() {
+      if (!G || G.phase !== 'gameover') return;
+      const isMe = G.winner === myIdx();
+      document.getElementById('gameOverEmoji').textContent = isMe ? '🏆' : '😢';
+      document.getElementById('gameOverTitle').textContent = isMe ? '승리했습니다!' : '아쉽지만 패배...';
+      document.getElementById('gameOverReason').textContent = G.winReason;
+      document.getElementById('gameOverModal').classList.remove('hidden');
+    }
+
+    function declareWinner(winIdx, reason) {
+      G.phase = 'gameover';
+      G.winner = winIdx;
+      G.winReason = reason;
+      addLog(`🏆 게임 종료: ${reason}`);
+      const isMe = winIdx === myIdx();
+      if (isMe) SFX.win(); else SFX.lose();
+      syncStateToPeer({ name: winIdx === 1 ? 'win' : 'lose' });
+      renderBattle();
+      showGameOverModal();
+    }
+
+    /* =========================================================================
+       7. HOST-AUTHORITATIVE ACTION EXECUTOR & PLAYER INTERACTIONS
+       ========================================================================= */
+    async function applyAuthoritativeAction(pIdx, actionType, payload = {}) {
+      if (!G) return;
+      const p = G.players[pIdx];
+      const opp = G.players[1 - pIdx];
+      const reject = (reason) => {
+        if (pIdx === myIdx()) showToast(reason, true);
+        else sendNet({ type: 'ACTION_REJECTED', reason });
+      };
+
+      if (actionType === 'SETUP_PLACE_BASIC') {
+        if (G.phase !== 'setup' || p.ready) return reject('준비 단계가 아닙니다.');
+        const c = p.hand[payload.handIdx];
+        if (!c || CARDS[c.cardId].category !== 'pokemon' || CARDS[c.cardId].stage !== 0) return reject('기본 포켓몬만 배치할 수 있습니다.');
+        if (!p.active) p.active = createPokemonInstance(p.hand.splice(payload.handIdx, 1)[0], 0);
+        else if (p.bench.length < 5) p.bench.push(createPokemonInstance(p.hand.splice(payload.handIdx, 1)[0], 0));
+        else return reject('벤치가 가득 찼습니다.');
+        SFX.place();
+        syncStateToPeer({ name: 'place' });
+        renderBattle();
+        return;
+      }
+
+      if (actionType === 'READY_SETUP') {
+        if (G.phase !== 'setup') return;
+        if (!p.active) return reject('배틀필드에 기본 포켓몬을 1마리 놓아야 합니다!');
+        p.ready = true;
+        addLog(`${p.name} 배틀 준비 완료!`);
+        if (G.players[0].ready && G.players[1].ready) {
+          G.phase = 'play';
+          addLog(`🌟 양쪽 포켓몬 동시 공개! 배틀을 시작합니다!`);
+          startTurn(0);
+        } else {
+          SFX.click();
+          syncStateToPeer({ name: 'click' });
+          renderBattle();
+        }
+        return;
+      }
+
+      if (actionType === 'PROMOTE_BENCH') {
+        if (G.phase !== 'promote' || G.promotePlayerIdx !== pIdx) return reject('교체 차례가 아닙니다.');
+        const bIdx = payload.benchIdx;
+        if (bIdx < 0 || bIdx >= p.bench.length) return reject('올바른 벤치 포켓몬을 선택하세요.');
+        p.active = p.bench.splice(bIdx, 1)[0];
+        G.phase = 'play';
+        G.promotePlayerIdx = null;
+        const shouldEndTurn = G.pendingEndTurnAfterPromote;
+        G.pendingEndTurnAfterPromote = false;
+        SFX.place();
+        addLog(`🔄 ${p.name}이(가) ${CARDS[p.active.cardId].name}을(를) 배틀필드로 내보냈다!`);
+        syncStateToPeer({ name: 'place' });
+        renderBattle();
+        if (shouldEndTurn) endTurnProcess();
+        return;
+      }
+
+      if (G.phase !== 'play' || G.currentPlayer !== pIdx) {
+        return reject('내 턴이 아닙니다.');
+      }
+
+      if (actionType === 'END_TURN') {
+        endTurnProcess();
+        return;
+      }
+
+      if (actionType === 'PLAY_BASIC') {
+        const c = p.hand[payload.handIdx];
+        if (!c || CARDS[c.cardId].category !== 'pokemon' || CARDS[c.cardId].stage !== 0 || p.bench.length >= 5) return reject('벤치에 낼 수 없습니다.');
+        p.bench.push(createPokemonInstance(p.hand.splice(payload.handIdx, 1)[0], G.turn));
+        addLog(`${p.name}이(가) ${CARDS[c.cardId].name}을(를) 벤치에 냈다.`);
+        SFX.place();
+        syncStateToPeer({ name: 'place' });
+        renderBattle();
+        return;
+      }
+
+      if (actionType === 'EVOLVE') {
+        const c = p.hand[payload.handIdx];
+        if (!c || G.turn <= 2) return reject('진화할 수 없는 턴입니다.');
+        const def = CARDS[c.cardId];
+        const target = payload.targetZone === 'active' ? p.active : p.bench[payload.targetIdx];
+        if (!target || CARDS[target.cardId].name !== def.evolvesFrom || target.turnPlaced >= G.turn) return reject('진화 대상이 올바르지 않습니다.');
+        const dmgTaken = target.maxHp - target.hp;
+        target.cardId = def.id; target.maxHp = def.hp; target.hp = Math.max(10, def.hp - dmgTaken);
+        target.status = null; target.turnPlaced = G.turn;
+        p.hand.splice(payload.handIdx, 1);
+        addLog(`✨ ${def.evolvesFrom}이(가) ${def.name}(으)로 진화했다!`);
+        SFX.evolve();
+        syncStateToPeer({ name: 'evolve' });
+        renderBattle();
+        return;
+      }
+
+      if (actionType === 'ATTACH_ENERGY') {
+        if (G.energyAttachedThisTurn) return reject('에너지는 턴당 1번만 붙일 수 있습니다.');
+        const c = p.hand[payload.handIdx];
+        if (!c || CARDS[c.cardId].category !== 'energy') return reject('에너지 카드가 아닙니다.');
+        const def = CARDS[c.cardId];
+        const target = payload.targetZone === 'active' ? p.active : p.bench[payload.targetIdx];
+        if (!target) return reject('에너지를 붙일 포켓몬이 없습니다.');
+        target.energies.push(def.energyType);
+        if (def.isDouble) target.energies.push(def.energyType);
+        p.hand.splice(payload.handIdx, 1);
+        G.energyAttachedThisTurn = true;
+        addLog(`⚡ ${CARDS[target.cardId].name}에게 ${def.name} 부착!`);
+        SFX.energy();
+        syncStateToPeer({ name: 'energy' });
+        renderBattle();
+        return;
+      }
+
+      if (actionType === 'RETREAT') {
+        if (G.retreatedThisTurn || !p.active || p.bench.length === 0) return reject('후퇴할 수 없습니다.');
+        const def = CARDS[p.active.cardId];
+        const retreatCost = Math.max(0, def.retreat - (G.difficulty === 'standard' && G.stadium === 'beach_court' && def.stage === 0 ? 1 : 0));
+        if (p.active.energies.length < retreatCost || p.active.status === 'asleep' || p.active.status === 'paralyzed') return reject('후퇴 조건이 맞지 않습니다.');
+        for (let k = 0; k < retreatCost; k++) p.active.energies.pop();
+        p.active.status = null;
+        const old = p.active;
+        p.active = p.bench.splice(payload.benchIdx, 1)[0];
+        p.bench.push(old);
+        G.retreatedThisTurn = true;
+        SFX.retreat();
+        addLog(`🏃 ${CARDS[old.cardId].name} 후퇴 → ${CARDS[p.active.cardId].name} 출전!`);
+        syncStateToPeer({ name: 'retreat' });
+        renderBattle();
+        return;
+      }
+
+      if (actionType === 'ATTACK') {
+        await executeAttack(pIdx, payload.atkIdx);
+        return;
+      }
+
+      if (actionType === 'PLAY_TRAINER') {
+        await executeTrainerAuthoritative(pIdx, payload.handIdx, payload);
+        return;
+      }
+    }
+
+    function isCardPlayableInHand(cardObj) {
+      const me = G.players[myIdx()];
+      const def = CARDS[cardObj.cardId];
+      if (!def) return false;
+      if (G.phase === 'setup') {
+        return !me.ready && def.category === 'pokemon' && def.stage === 0 && (!me.active || me.bench.length < 5);
+      }
+      if (G.phase !== 'play' || G.currentPlayer !== myIdx()) return false;
+
+      if (def.category === 'pokemon') {
+        if (def.stage === 0) return me.bench.length < 5;
+        if (G.turn <= 2) return false;
+        return [me.active, ...me.bench].some(p => p && CARDS[p.cardId].name === def.evolvesFrom && p.turnPlaced < G.turn);
+      }
+      if (def.category === 'energy') return !G.energyAttachedThisTurn && (me.active || me.bench.length > 0);
+      if (def.category === 'trainer') {
+        if (def.subType === 'supporter') {
+          if (G.turn === 1 && myIdx() === 0) return false;
+          return !G.supporterPlayedThisTurn;
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function onHandCardClick(handIdx) {
+      const me = G.players[myIdx()];
+      const cardObj = me.hand[handIdx];
+      const def = CARDS[cardObj.cardId];
+
+      if (G.phase === 'setup') {
+        if (me.ready) return;
+        if (def.category === 'pokemon' && def.stage === 0) {
+          if (!me.active || me.bench.length < 5) {
+            dispatchAction('SETUP_PLACE_BASIC', { handIdx });
+          } else {
+            showToast('벤치가 가득 찼습니다 (최대 5마리).', true);
+          }
+        } else {
+          SFX.click();
+          openCardModal(cardObj.cardId, []);
+        }
+        return;
+      }
+
+      SFX.click();
+      const actions = [];
+      if (G.phase === 'play' && G.currentPlayer === myIdx()) {
+        if (def.category === 'pokemon' && def.stage === 0 && me.bench.length < 5) {
+          actions.push({ label: '🏟️ 벤치에 내보내기', cls: 'bg-emerald-500 text-slate-950', fn: () => {
+            closeCardModal();
+            dispatchAction('PLAY_BASIC', { handIdx });
+          }});
+        } else if (def.category === 'pokemon' && def.stage > 0) {
+          const allTargets = [];
+          if (me.active) allTargets.push({ inst: me.active, zone: 'active', idx: 0 });
+          me.bench.forEach((b, i) => allTargets.push({ inst: b, zone: 'bench', idx: i }));
+          const validTargets = allTargets.filter(t => CARDS[t.inst.cardId].name === def.evolvesFrom && t.inst.turnPlaced < G.turn && G.turn > 2);
+          if (validTargets.length > 0) {
+            actions.push({ label: `✨ ${def.evolvesFrom}에서 진화하기!`, cls: 'bg-amber-400 text-slate-950', fn: () => {
+              closeCardModal();
+              openPicker('진화할 포켓몬 선택', `${def.name}(으)로 진화시킬 포켓몬을 선택하세요.`, validTargets.map(t => ({
+                cardId: t.inst.cardId, sub: `HP ${t.inst.hp}/${t.inst.maxHp}`,
+                onClick: () => {
+                  closePickerModal();
+                  dispatchAction('EVOLVE', { handIdx, targetZone: t.zone, targetIdx: t.idx });
+                }
+              })));
+            }});
+          }
+        } else if (def.category === 'energy' && !G.energyAttachedThisTurn) {
+          actions.push({ label: '⚡ 포켓몬에게 에너지 붙이기', cls: 'bg-yellow-400 text-slate-950', fn: () => {
+            closeCardModal();
+            const allTargets = [];
+            if (me.active) allTargets.push({ inst: me.active, zone: 'active', idx: 0 });
+            me.bench.forEach((b, i) => allTargets.push({ inst: b, zone: 'bench', idx: i }));
+            openPicker('에너지를 붙일 포켓몬 선택', `${def.name}를 붙일 포켓몬을 고르세요.`, allTargets.map(t => ({
+              cardId: t.inst.cardId, sub: `현재 에너지 ${t.inst.energies.length}개`,
+              onClick: () => {
+                closePickerModal();
+                dispatchAction('ATTACH_ENERGY', { handIdx, targetZone: t.zone, targetIdx: t.idx });
+              }
+            })));
+          }});
+        } else if (def.category === 'trainer') {
+          const canPlaySup = def.subType !== 'supporter' || (!G.supporterPlayedThisTurn && !(G.turn === 1 && myIdx() === 0));
+          if (canPlaySup) {
+            actions.push({ label: `🃏 [${def.name}] 사용하기`, cls: 'bg-blue-500 text-white', fn: () => {
+              closeCardModal();
+              playTrainerCard(myIdx(), handIdx);
+            }});
+          }
+        }
+      }
+
+      openCardModal(cardObj.cardId, actions);
+    }
+
+    function onMyActiveClick() {
+      const me = G.players[myIdx()];
+      if (!me.active) return;
+      SFX.click();
+      const def = CARDS[me.active.cardId];
+      const actions = [];
+
+      if (G.phase === 'play' && G.currentPlayer === myIdx()) {
+        def.attacks.forEach((atk, i) => {
+          const affordable = canAffordAttack(me.active, atk) && !(G.turn === 1 && myIdx() === 0);
+          actions.push({
+            label: `⚔️ ${atk.name} (${atk.dmg} 대미지) ${affordable ? '' : '— 에너지 부족/불가'}`,
+            cls: affordable ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-slate-700 text-slate-400 cursor-not-allowed',
+            fn: () => {
+              if (!affordable) { SFX.error(); return; }
+              closeCardModal();
+              dispatchAction('ATTACK', { atkIdx: i });
+            }
+          });
+        });
+
+        const retreatCost = Math.max(0, def.retreat - (G.difficulty === 'standard' && G.stadium === 'beach_court' && def.stage === 0 ? 1 : 0));
+        const canRetreat = !G.retreatedThisTurn && me.bench.length > 0 && me.active.energies.length >= retreatCost && me.active.status !== 'asleep' && me.active.status !== 'paralyzed';
+        if (me.bench.length > 0) {
+          actions.push({
+            label: `🏃 후퇴하기 (에너지 ${retreatCost}개 버림)`,
+            cls: canRetreat ? 'bg-indigo-600 hover:bg-indigo-500 text-white' : 'bg-slate-700 text-slate-400 cursor-not-allowed',
+            fn: () => {
+              if (!canRetreat) { showToast('후퇴 조건이 맞지 않습니다 (에너지/턴당 1회).', true); return; }
+              closeCardModal();
+              openPicker('교체할 벤치 포켓몬 선택', '배틀필드로 올라올 포켓몬을 고르세요.', me.bench.map((b, i) => ({
+                cardId: b.cardId, sub: `HP ${b.hp}/${b.maxHp}`,
+                onClick: () => {
+                  closePickerModal();
+                  dispatchAction('RETREAT', { benchIdx: i });
+                }
+              })));
+            }
+          });
+        }
+      }
+
+      openCardModal(me.active.cardId, actions, me.active);
+    }
+
+    async function playTrainerCard(pIdx, handIdx) {
+      const p = G.players[pIdx];
+      const opp = G.players[1 - pIdx];
+      const cardObj = p.hand[handIdx];
+      const def = CARDS[cardObj.cardId];
+
+      if (netMode !== 'cpu' && myRole === 'guest') {
+        if (def.id === 'switch_card') {
+          if (p.bench.length === 0) { showToast('교체할 벤치 포켓몬이 없습니다.', true); return; }
+          openPicker('교체할 벤치 포켓몬 선택', '배틀필드로 올릴 포켓몬을 선택하세요.', p.bench.map((b, i) => ({
+            cardId: b.cardId, sub: `HP ${b.hp}/${b.maxHp}`,
+            onClick: () => { closePickerModal(); dispatchAction('PLAY_TRAINER', { handIdx, benchIdx: i }); }
+          })));
+          return;
+        }
+        if (def.id === 'boss_orders' || def.id === 'pokemon_catcher') {
+          if (opp.bench.length === 0) { showToast('상대 벤치에 포켓몬이 없습니다.', true); return; }
+          openPicker('끌어낼 상대 벤치 포켓몬 선택', '배틀필드로 부를 상대 포켓몬을 선택하세요.', opp.bench.map((b, i) => ({
+            cardId: b.cardId, sub: `HP ${b.hp}/${b.maxHp}`,
+            onClick: () => { closePickerModal(); dispatchAction('PLAY_TRAINER', { handIdx, oppBenchIdx: i }); }
+          })));
+          return;
+        }
+        dispatchAction('PLAY_TRAINER', { handIdx });
+        return;
+      }
+
+      await executeTrainerAuthoritative(pIdx, handIdx, {});
+    }
+
+    async function executeTrainerAuthoritative(pIdx, handIdx, payload = {}) {
+      const p = G.players[pIdx];
+      const opp = G.players[1 - pIdx];
+      const cardObj = p.hand[handIdx];
+      if (!cardObj) return;
+      const def = CARDS[cardObj.cardId];
+      const isHostLocal = (pIdx === myIdx());
+
+      const consume = () => {
+        p.hand.splice(handIdx, 1);
+        p.discard.push(cardObj);
+        if (def.subType === 'supporter') G.supporterPlayedThisTurn = true;
+      };
+
+      if (def.id === 'potion') {
+        if (!p.active || p.active.hp >= p.active.maxHp) { if (isHostLocal) showToast('회복할 대미지가 없습니다.', true); return; }
+        consume();
+        p.active.hp = Math.min(p.active.maxHp, p.active.hp + 40);
+        addLog(`🧪 상처약! ${CARDS[p.active.cardId].name} HP 40 회복`);
+        SFX.trainer();
+      } else if (def.id === 'big_charm') {
+        if (!p.active) return;
+        consume();
+        p.active.maxHp += 30;
+        p.active.hp += 30;
+        addLog(`🛡️ 큰 부적! ${CARDS[p.active.cardId].name} 최대 HP +30`);
+        SFX.trainer();
+      } else if (def.id === 'nemona') {
+        consume();
+        for (let i = 0; i < 3 && p.deck.length > 0; i++) p.hand.push(p.deck.shift());
+        addLog(`👧 네모 사용! 카드 3장 드로우`);
+        SFX.trainer();
+      } else if (def.id === 'prof_research') {
+        consume();
+        p.discard.push(...p.hand);
+        p.hand = [];
+        for (let i = 0; i < 7 && p.deck.length > 0; i++) p.hand.push(p.deck.shift());
+        addLog(`👨‍🔬 박사의 연구! 패를 버리고 7장 드로우`);
+        SFX.trainer();
+      } else if (def.id === 'judge') {
+        consume();
+        [p, opp].forEach(pl => {
+          pl.deck = shuffle([...pl.deck, ...pl.hand]);
+          pl.hand = [];
+          for (let i = 0; i < 4 && pl.deck.length > 0; i++) pl.hand.push(pl.deck.shift());
+        });
+        addLog(`⚖️ 저지맨! 서로 패를 섞고 4장씩 드로우`);
+        SFX.trainer();
+      } else if (def.id === 'energy_retrieval') {
+        const energies = p.discard.filter(c => CARDS[c.cardId].category === 'energy' && !CARDS[c.cardId].isDouble).slice(0, 2);
+        if (energies.length === 0) { if (isHostLocal) showToast('트래쉬에 기본 에너지가 없습니다.', true); return; }
+        consume();
+        energies.forEach(e => {
+          p.discard = p.discard.filter(c => c.uid !== e.uid);
+          p.hand.push(e);
+        });
+        addLog(`♻️ 에너지 회수! 에너지 ${energies.length}장 회수`);
+        SFX.energy();
+      } else if (def.id === 'electric_gen') {
+        if (p.bench.length === 0) { if (isHostLocal) showToast('벤치에 포켓몬이 있어야 합니다.', true); return; }
+        consume();
+        const top5 = p.deck.splice(0, 5);
+        let attached = 0;
+        const remain = [];
+        top5.forEach(c => {
+          if (c.cardId === 'energy_lightning' && attached < 2) {
+            p.bench[0].energies.push('lightning');
+            attached++;
+          } else remain.push(c);
+        });
+        p.deck = shuffle([...p.deck, ...remain]);
+        addLog(`⚡ 일렉트릭 제너레이터! 벤치에 번개 에너지 ${attached}장 부착`);
+        SFX.energy();
+      } else if (def.subType === 'stadium') {
+        consume();
+        G.stadium = def.id;
+        addLog(`🏟️ 스타디움 [${def.name}] 전개!`);
+        SFX.trainer();
+      } else if (def.id === 'switch_card') {
+        if (p.bench.length === 0) { if (isHostLocal) showToast('교체할 벤치 포켓몬이 없습니다.', true); return; }
+        if (payload.benchIdx !== undefined) {
+          consume();
+          const old = p.active; old.status = null;
+          p.active = p.bench.splice(payload.benchIdx, 1)[0];
+          p.bench.push(old);
+          SFX.retreat();
+          addLog(`🔄 포켓몬 교체! ${CARDS[p.active.cardId].name} 출전`);
+        } else if (isHostLocal) {
+          openPicker('교체할 벤치 포켓몬 선택', '배틀필드로 올릴 포켓몬을 선택하세요.', p.bench.map((b, i) => ({
+            cardId: b.cardId, sub: `HP ${b.hp}/${b.maxHp}`,
+            onClick: () => {
+              closePickerModal();
+              executeTrainerAuthoritative(pIdx, handIdx, { benchIdx: i });
+            }
+          })));
+          return;
+        }
+      } else if (def.id === 'boss_orders' || def.id === 'pokemon_catcher') {
+        if (opp.bench.length === 0) { if (isHostLocal) showToast('상대 벤치에 포켓몬이 없습니다.', true); return; }
+        if (def.id === 'pokemon_catcher' && !payload.coinChecked) {
+          consume();
+          const heads = await flipCoinAnimated('포켓몬 캐처');
+          if (!heads) { addLog(`🎯 포켓몬 캐처 뒷면 (실패)`); syncStateToPeer({ name: 'error' }); renderBattle(); return; }
+          payload.coinChecked = true;
+        }
+        if (payload.oppBenchIdx !== undefined) {
+          if (def.id === 'boss_orders') consume();
+          const old = opp.active;
+          opp.active = opp.bench.splice(payload.oppBenchIdx, 1)[0];
+          opp.bench.push(old);
+          SFX.retreat();
+          addLog(`🕶️ ${def.name}! 상대 ${CARDS[opp.active.cardId].name} 호출!`);
+        } else if (isHostLocal) {
+          openPicker('끌어낼 상대 벤치 포켓몬 선택', '배틀필드로 부를 상대 포켓몬을 선택하세요.', opp.bench.map((b, i) => ({
+            cardId: b.cardId, sub: `HP ${b.hp}/${b.maxHp}`,
+            onClick: () => {
+              closePickerModal();
+              executeTrainerAuthoritative(pIdx, handIdx, { oppBenchIdx: i, coinChecked: true });
+            }
+          })));
+          return;
+        }
+      } else if (def.id === 'nest_ball') {
+        if (p.bench.length >= 5) { if (isHostLocal) showToast('벤치가 가득 찼습니다.', true); return; }
+        const basics = p.deck.filter(c => CARDS[c.cardId].category === 'pokemon' && CARDS[c.cardId].stage === 0);
+        if (basics.length === 0) { if (isHostLocal) showToast('덱에 기본 포켓몬이 없습니다.', true); return; }
+        if (isHostLocal) {
+          openPicker('네스트볼: 기본 포켓몬 선택', '벤치로 바로 내보낼 기본 포켓몬을 고르세요.', basics.map(c => ({
+            cardId: c.cardId, sub: `HP ${CARDS[c.cardId].hp}`,
+            onClick: () => {
+              consume();
+              p.deck = shuffle(p.deck.filter(x => x.uid !== c.uid));
+              p.bench.push(createPokemonInstance(c, G.turn));
+              addLog(`🟢 네스트볼! ${CARDS[c.cardId].name} 벤치 출전`);
+              SFX.place();
+              closePickerModal(); syncStateToPeer({ name: 'place' }); renderBattle();
+            }
+          })));
+          return;
+        } else {
+          basics.sort((a, b) => CARDS[b.cardId].hp - CARDS[a.cardId].hp);
+          const pick = basics[0];
+          consume();
+          p.deck = shuffle(p.deck.filter(x => x.uid !== pick.uid));
+          p.bench.push(createPokemonInstance(pick, G.turn));
+          addLog(`🟢 네스트볼! ${CARDS[pick.cardId].name} 벤치 출전`);
+          SFX.place();
+        }
+      } else if (def.id === 'ultra_ball' || def.id === 'great_ball') {
+        const pool = def.id === 'ultra_ball'
+          ? p.deck.filter(c => CARDS[c.cardId].category === 'pokemon')
+          : p.deck.slice(0, 7).filter(c => CARDS[c.cardId].category === 'pokemon');
+        if (pool.length === 0) { if (isHostLocal) showToast('찾을 수 있는 포켓몬이 없습니다.', true); return; }
+        if (isHostLocal) {
+          openPicker(`${def.name}: 포켓몬 선택`, '패로 가져올 포켓몬을 선택하세요.', pool.map(c => ({
+            cardId: c.cardId, sub: `HP ${CARDS[c.cardId].hp}`,
+            onClick: () => {
+              consume();
+              p.deck = shuffle(p.deck.filter(x => x.uid !== c.uid));
+              p.hand.push(c);
+              addLog(`${def.icon} ${def.name}! ${CARDS[c.cardId].name} 패로 획득`);
+              SFX.trainer();
+              closePickerModal(); syncStateToPeer({ name: 'trainer' }); renderBattle();
+            }
+          })));
+          return;
+        } else {
+          pool.sort((a, b) => CARDS[b.cardId].hp - CARDS[a.cardId].hp);
+          const pick = pool[0];
+          consume();
+          p.deck = shuffle(p.deck.filter(x => x.uid !== pick.uid));
+          p.hand.push(pick);
+          addLog(`${def.icon} ${def.name}! ${CARDS[pick.cardId].name} 패로 획득`);
+          SFX.trainer();
+        }
+      } else if (def.id === 'rare_candy') {
+        if (G.turn <= 2) { if (isHostLocal) showToast('첫 턴에는 이상한사탕을 쓸 수 없습니다.', true); return; }
+        const stage2InHand = p.hand.filter(c => CARDS[c.cardId].category === 'pokemon' && CARDS[c.cardId].stage === 2);
+        const fieldBasics = [p.active, ...p.bench].filter(t => t && CARDS[t.cardId].stage === 0 && t.turnPlaced < G.turn);
+        const pairs = [];
+        stage2InHand.forEach(s2 => {
+          fieldBasics.forEach(fb => {
+            if (CARDS[s2.cardId].baseName === CARDS[fb.cardId].name) pairs.push({ s2, fb });
+          });
+        });
+        if (pairs.length === 0) { if (isHostLocal) showToast('이상한사탕으로 진화할 수 있는 조합이 없습니다.', true); return; }
+        if (isHostLocal) {
+          openPicker('이상한사탕: 2진화 선택', '바로 진화시킬 포켓몬을 고르세요!', pairs.map(pr => ({
+            cardId: pr.s2.cardId, sub: `${CARDS[pr.fb.cardId].name} → ${CARDS[pr.s2.cardId].name}`,
+            onClick: () => {
+              consume();
+              const s2Def = CARDS[pr.s2.cardId];
+              const dmgTaken = pr.fb.maxHp - pr.fb.hp;
+              pr.fb.cardId = s2Def.id; pr.fb.maxHp = s2Def.hp; pr.fb.hp = Math.max(10, s2Def.hp - dmgTaken);
+              pr.fb.status = null; pr.fb.turnPlaced = G.turn;
+              p.hand = p.hand.filter(x => x.uid !== pr.s2.uid);
+              addLog(`🍬 이상한사탕! ${s2Def.name}(으)로 초고속 진화!`);
+              SFX.evolve();
+              closePickerModal(); syncStateToPeer({ name: 'evolve' }); renderBattle();
+            }
+          })));
+          return;
+        } else {
+          const pr = pairs[0];
+          consume();
+          const s2Def = CARDS[pr.s2.cardId];
+          const dmgTaken = pr.fb.maxHp - pr.fb.hp;
+          pr.fb.cardId = s2Def.id; pr.fb.maxHp = s2Def.hp; pr.fb.hp = Math.max(10, s2Def.hp - dmgTaken);
+          pr.fb.status = null; pr.fb.turnPlaced = G.turn;
+          p.hand = p.hand.filter(x => x.uid !== pr.s2.uid);
+          addLog(`🍬 이상한사탕! ${s2Def.name}(으)로 초고속 진화!`);
+          SFX.evolve();
+        }
+      }
+
+      syncStateToPeer({ name: 'trainer' });
+      renderBattle();
+    }
+
+    /* =========================================================================
+       8. CPU AI (Step-by-Step with SFX so kids can watch & hear)
+       ========================================================================= */
+    async function runCpuTurn() {
+      if (G.phase !== 'play' || G.currentPlayer !== 1) return;
+      const cpu = G.players[1];
+      const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+      for (let i = cpu.hand.length - 1; i >= 0; i--) {
+        const def = CARDS[cpu.hand[i].cardId];
+        if (def.category === 'pokemon' && def.stage === 0 && cpu.bench.length < 5) {
+          cpu.bench.push(createPokemonInstance(cpu.hand.splice(i, 1)[0], G.turn));
+          SFX.place();
+          addLog(`🤖 CPU가 ${def.name}을(를) 벤치에 냈다.`);
+          renderBattle();
+          await wait(350);
+        }
+      }
+
+      if (G.turn > 2) {
+        const allField = [cpu.active, ...cpu.bench].filter(Boolean);
+        for (let i = cpu.hand.length - 1; i >= 0; i--) {
+          const def = CARDS[cpu.hand[i].cardId];
+          if (def.category === 'pokemon' && def.stage > 0) {
+            const target = allField.find(t => CARDS[t.cardId].name === def.evolvesFrom && t.turnPlaced < G.turn);
+            if (target) {
+              const dmg = target.maxHp - target.hp;
+              target.cardId = def.id; target.maxHp = def.hp; target.hp = Math.max(10, def.hp - dmg);
+              target.turnPlaced = G.turn;
+              cpu.hand.splice(i, 1);
+              SFX.evolve();
+              addLog(`✨ CPU ${def.evolvesFrom} → ${def.name} 진화!`);
+              renderBattle();
+              await wait(450);
+            }
+          }
+        }
+      }
+
+      const potIdx = cpu.hand.findIndex(c => c.cardId === 'potion');
+      if (potIdx !== -1 && cpu.active && cpu.active.hp < cpu.active.maxHp - 20) {
+        await playTrainerCard(1, potIdx);
+        await wait(350);
+      }
+      const nemIdx = cpu.hand.findIndex(c => c.cardId === 'nemona');
+      if (nemIdx !== -1 && !G.supporterPlayedThisTurn) {
+        await playTrainerCard(1, nemIdx);
+        await wait(350);
+      }
+
+      if (!G.energyAttachedThisTurn && cpu.active) {
+        const enIdx = cpu.hand.findIndex(c => CARDS[c.cardId].category === 'energy');
+        if (enIdx !== -1) {
+          const enDef = CARDS[cpu.hand[enIdx].cardId];
+          cpu.active.energies.push(enDef.energyType);
+          if (enDef.isDouble) cpu.active.energies.push(enDef.energyType);
+          cpu.hand.splice(enIdx, 1);
+          G.energyAttachedThisTurn = true;
+          SFX.energy();
+          addLog(`⚡ CPU가 ${CARDS[cpu.active.cardId].name}에게 에너지 부착!`);
+          renderBattle();
+          await wait(500);
+        }
+      }
+
+      if (cpu.active && G.phase === 'play') {
+        const def = CARDS[cpu.active.cardId];
+        const usable = def.attacks.map((a, idx) => ({ a, idx })).filter(x => canAffordAttack(cpu.active, x.a));
+        if (usable.length > 0) {
+          usable.sort((x, y) => y.a.dmg - x.a.dmg);
+          const pick = cpuLevel === 'normal' ? usable[0] : usable[Math.floor(Math.random() * usable.length)];
+          await executeAttack(1, pick.idx);
+          return;
+        }
+      }
+
+      if (G.phase === 'play' && G.currentPlayer === 1) {
+        endTurnProcess();
+      }
+    }
+
+    /* =========================================================================
+       9. UI RENDERING
+       ========================================================================= */
+    function renderCardMini(cardId, opts = {}) {
+      const def = CARDS[cardId];
+      if (!def) return '';
+      const inst = opts.inst || null;
+      const playable = opts.playable || false;
+      const small = opts.small || false;
+
+      let bgClass = 'type-colorless', badgeText = '';
+      if (def.category === 'pokemon') {
+        bgClass = (TYPE_META[def.type] || TYPE_META.colorless).bg;
+        badgeText = def.stage === 0 ? '기본' : `${def.stage}진화`;
+      } else if (def.category === 'trainer') {
+        bgClass = def.subType === 'item' ? 'type-item' : def.subType === 'supporter' ? 'type-supporter' : 'type-stadium';
+        badgeText = def.subType === 'item' ? '아이템' : def.subType === 'supporter' ? '서포트' : '스타디움';
+      } else {
+        bgClass = TYPE_META[def.energyType]?.bg || 'type-energy';
+        badgeText = '에너지';
+      }
+
+      const sizeClass = small ? 'w-[92px] h-[126px]' : 'w-[108px] sm:w-[118px] h-[146px] sm:h-[158px]';
+      const holoClass = def.isEx ? 'ex-holo' : '';
+      const glowClass = (playable && G && G.difficulty === 'easy') ? 'playable-glow' : '';
+
+      const hpVal = inst ? `${inst.hp}/${inst.maxHp}` : (def.hp ? `${def.hp}` : '');
+      const hpPct = inst ? Math.max(0, Math.min(100, (inst.hp / inst.maxHp) * 100)) : 100;
+
+      const typeIcon = (TYPE_META[def.type] || TYPE_META.colorless).icon;
+      const imgSrc = def.imageUrl || (def.dexId ? pokeArtUrl(def.dexId) : '');
+      const artHtml = def.category === 'pokemon' && imgSrc
+        ? `<img src="${imgSrc}" onerror="this.outerHTML='<div class=\\'text-3xl\\'>${typeIcon}</div>'" class="${small ? 'w-11 h-11' : 'w-14 h-14'} object-contain drop-shadow-md mx-auto" alt="${def.name}" />`
+        : `<div class="${small ? 'text-2xl' : 'text-3xl'} my-1 drop-shadow">${def.icon || typeIcon || '🃏'}</div>`;
+
+      const energiesHtml = (inst && inst.energies.length > 0)
+        ? `<div class="flex flex-wrap justify-center gap-0.5 mt-0.5">${inst.energies.map(e => `<span class="text-[10px] leading-none">${TYPE_META[e]?.icon || '⭐'}</span>`).join('')}</div>`
+        : '';
+
+      const statusHtml = (inst && inst.status && STATUS_META[inst.status])
+        ? `<div class="absolute top-5 right-1 px-1 rounded text-[9px] font-black ${STATUS_META[inst.status].color} shadow">${STATUS_META[inst.status].icon}</div>`
+        : '';
+
+      return `
+        <div class="tcg-card ${bgClass} ${holoClass} ${glowClass} ${sizeClass} shrink-0 p-1.5 flex flex-col justify-between cursor-pointer select-none">
+          <div class="flex items-center justify-between text-[9px] font-black leading-none">
+            <span class="px-1 py-0.5 rounded bg-black/35 text-white">${badgeText}</span>
+            ${hpVal ? `<span class="px-1 py-0.5 rounded bg-black/45 text-yellow-200">HP ${hpVal}</span>` : ''}
+          </div>
+          ${statusHtml}
+          <div class="flex-1 flex flex-col items-center justify-center overflow-hidden">${artHtml}</div>
+          ${inst ? `<div class="w-full h-1.5 bg-black/40 rounded-full overflow-hidden mb-0.5"><div class="h-full ${hpPct > 50 ? 'bg-emerald-400' : hpPct > 25 ? 'bg-amber-400' : 'bg-rose-500'}" style="width:${hpPct}%"></div></div>` : ''}
+          <div class="bg-black/45 rounded-md px-1 py-0.5 text-center">
+            <div class="text-[10px] sm:text-[11px] font-black text-white truncate leading-tight">${def.name}</div>
+            ${energiesHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBattle() {
+      if (!G) return;
+      const me = G.players[myIdx()];
+      const opp = G.players[oppIdx()];
+      const isMyTurn = G.currentPlayer === myIdx();
+
+      const turnBadge = document.getElementById('turnBadge');
+      if (G.phase === 'setup') {
+        turnBadge.textContent = '준비 단계';
+        turnBadge.className = 'px-2.5 py-1 rounded-lg font-black bg-indigo-500 text-white';
+      } else {
+        turnBadge.textContent = isMyTurn ? '✨ 내 턴' : '⏳ 상대 턴';
+        turnBadge.className = isMyTurn
+          ? 'px-2.5 py-1 rounded-lg font-black bg-emerald-400 text-slate-950'
+          : 'px-2.5 py-1 rounded-lg font-black bg-rose-500 text-white';
+      }
+      document.getElementById('turnCountBadge').textContent = `턴 ${G.turn}`;
+      document.getElementById('modeBadge').textContent = G.difficulty === 'easy' ? '🌱 쉬움 모드' : '🏆 정식 모드';
+      document.getElementById('stadiumSlot').textContent = G.stadium ? `🏟️ ${CARDS[G.stadium].name}` : '🏟️ 스타디움: 없음';
+      document.getElementById('btnEndTurn').classList.toggle('hidden', G.phase !== 'play' || !isMyTurn);
+      document.getElementById('setupBanner').classList.toggle('hidden', G.phase !== 'setup');
+
+      document.getElementById('oppNameLabel').textContent = `👤 ${opp.name}`;
+      document.getElementById('oppHandCount').textContent = opp.hand.length;
+      document.getElementById('oppDeckCount').textContent = opp.deck.length;
+      document.getElementById('oppDiscardCount').textContent = opp.discard.length;
+      document.getElementById('oppPrizes').innerHTML = opp.prizes.map(() => `<div class="w-4 h-6 card-back"></div>`).join('');
+      document.getElementById('oppHandBacks').innerHTML = Array(Math.min(opp.hand.length, 10)).fill(`<div class="w-4 h-5 card-back opacity-80"></div>`).join('');
+
+      const oppActEl = document.getElementById('oppActive');
+      if (G.phase === 'setup') {
+        oppActEl.innerHTML = opp.active ? `<div class="w-[108px] h-[146px] card-back flex items-center justify-center text-yellow-300 font-black text-xs">뒷면 배치</div>` : `<span class="text-xs text-slate-500">배치 중...</span>`;
+        oppActEl.onclick = null;
+      } else {
+        oppActEl.innerHTML = opp.active ? renderCardMini(opp.active.cardId, { inst: opp.active }) : `<span class="text-xs text-slate-500">비어있음</span>`;
+        oppActEl.onclick = opp.active ? () => { SFX.click(); openCardModal(opp.active.cardId, [], opp.active); } : null;
+      }
+
+      const oppBenchEl = document.getElementById('oppBench');
+      if (G.phase === 'setup') {
+        oppBenchEl.innerHTML = opp.bench.map(() => `<div class="w-[74px] h-[102px] card-back"></div>`).join('') || `<span class="text-xs text-slate-500">벤치 배치 중...</span>`;
+      } else {
+        oppBenchEl.innerHTML = opp.bench.map((b, i) => `<div onclick="SFX.click(); openCardModal('${b.cardId}', [], G.players[oppIdx()].bench[${i}])">${renderCardMini(b.cardId, { inst: b, small: true })}</div>`).join('') || `<span class="text-xs text-slate-500">벤치 비어있음</span>`;
+      }
+
+      // My Active & Bench
+      const myActEl = document.getElementById('myActive');
+      myActEl.innerHTML = me.active ? renderCardMini(me.active.cardId, { inst: me.active, playable: G.phase === 'play' && isMyTurn }) : `<span class="text-xs text-slate-500">기본 포켓몬 배치</span>`;
+      myActEl.onclick = me.active ? onMyActiveClick : null;
+
+      const myBenchEl = document.getElementById('myBench');
+      myBenchEl.innerHTML = me.bench.map((b, i) => `<div onclick="SFX.click(); openCardModal('${b.cardId}', [], G.players[myIdx()].bench[${i}])">${renderCardMini(b.cardId, { inst: b, small: true })}</div>`).join('') || `<span class="text-xs text-slate-500">벤치 비어있음</span>`;
+
+      // My Status Bar
+      document.getElementById('myDeckCount').textContent = me.deck.length;
+      document.getElementById('myDiscardCount').textContent = me.discard.length;
+      document.getElementById('myHandCount').textContent = me.hand.length;
+      document.getElementById('myPrizes').innerHTML = me.prizes.map(() => `<div class="w-4 h-6 card-back"></div>`).join('');
+
+      const enBadge = document.getElementById('energyTurnBadge');
+      enBadge.className = (!G.energyAttachedThisTurn && isMyTurn && G.phase === 'play')
+        ? 'px-2 py-0.5 rounded bg-yellow-500/25 text-yellow-300 font-bold'
+        : 'px-2 py-0.5 rounded bg-slate-900 text-slate-500 font-bold';
+      enBadge.textContent = !G.energyAttachedThisTurn ? '⚡ 에너지 가능' : '⚡ 에너지 완료';
+
+      const supBadge = document.getElementById('supporterTurnBadge');
+      const canSup = !G.supporterPlayedThisTurn && !(G.turn === 1 && myIdx() === 0);
+      supBadge.className = (canSup && isMyTurn && G.phase === 'play')
+        ? 'px-2 py-0.5 rounded bg-pink-500/25 text-pink-300 font-bold'
+        : 'px-2 py-0.5 rounded bg-slate-900 text-slate-500 font-bold';
+      supBadge.textContent = canSup ? '👤 서포트 가능' : '👤 서포트 완료';
+
+      // My Hand
+      const myHandEl = document.getElementById('myHand');
+      myHandEl.innerHTML = me.hand.map((c, i) => `
+        <div onclick="onHandCardClick(${i})">${renderCardMini(c.cardId, { playable: isCardPlayableInHand(c) })}</div>
+      `).join('');
+
+      document.getElementById('actionHint').textContent = G.phase === 'setup'
+        ? '기본 포켓몬을 눌러 배치하세요'
+        : (isMyTurn ? '초록빛 카드를 내거나 배틀 포켓몬을 눌러 공격!' : '상대의 턴입니다...');
+
+      // Battle Log
+      const logList = document.getElementById('battleLogList');
+      if (logList) {
+        logList.innerHTML = G.logs.map(l => `<div class="border-b border-slate-800 pb-1">${l}</div>`).join('');
+      }
+
+      // Interactive Waiting Overlay
+      const waitOv = document.getElementById('waitingOverlay');
+      if (G.phase === 'setup' && me.ready) {
+        document.getElementById('waitingTitle').textContent = '상대방이 기본 포켓몬을 배치하는 중...';
+        document.getElementById('waitingDesc').textContent = '양쪽 모두 준비가 끝나면 동시에 카드가 공개됩니다!';
+        waitOv.classList.remove('hidden');
+      } else if (G.phase === 'promote' && G.promotePlayerIdx !== myIdx()) {
+        document.getElementById('waitingTitle').textContent = '상대가 다음 배틀 포켓몬을 고르는 중...';
+        document.getElementById('waitingDesc').textContent = '상대방이 벤치에서 포켓몬을 선택하면 바로 이어집니다.';
+        waitOv.classList.remove('hidden');
+      } else {
+        waitOv.classList.add('hidden');
+      }
+
+      if (G.phase === 'promote' && G.promotePlayerIdx === myIdx()) {
+        promptPromoteBench();
+      }
+    }
+
+    function openCardModal(cardId, actions = [], inst = null) {
+      const def = CARDS[cardId];
+      if (!def) return;
+      let html = '';
+
+      if (def.category === 'pokemon') {
+        const tm = TYPE_META[def.type] || TYPE_META.colorless;
+        const imgSrc = def.imageUrl || (def.dexId ? pokeArtUrl(def.dexId) : '');
+        const hpStr = inst ? `${inst.hp} / ${inst.maxHp}` : `${def.hp}`;
+        const weakStr = def.weakness && TYPE_META[def.weakness] ? `${TYPE_META[def.weakness].icon} ${TYPE_META[def.weakness].label} ×2` : '없음';
+        const resStr = def.resistance && TYPE_META[def.resistance] ? `${TYPE_META[def.resistance].icon} ${TYPE_META[def.resistance].label} -30` : '없음';
+        const stageLabel = def.stage === 0 ? '기본 포켓몬' : `${def.stage}진화 (${def.evolvesFrom}에서 진화)`;
+
+        html = `
+          <div class="rounded-2xl p-4 ${tm.bg} ${def.isEx ? 'ex-holo' : ''} text-white shadow-inner">
+            <div class="flex items-center justify-between text-xs font-black mb-2">
+              <span class="px-2 py-0.5 rounded bg-black/40">${stageLabel}</span>
+              <span class="px-2 py-0.5 rounded bg-black/50 text-yellow-200">HP ${hpStr} ${tm.icon}</span>
+            </div>
+            <div class="flex items-center gap-3 my-2">
+              ${imgSrc ? `<img src="${imgSrc}" onerror="this.style.display='none'" class="w-24 h-24 object-contain drop-shadow-lg shrink-0" alt="${def.name}" />` : `<div class="text-5xl">${tm.icon}</div>`}
+              <div class="flex-1">
+                <div class="text-xl font-black drop-shadow">${def.name}</div>
+                ${def.isEx ? `<div class="inline-block text-[10px] px-2 py-0.5 rounded-full bg-pink-500 text-white font-black mt-0.5">ex 규칙: 기절 시 프라이즈 2장</div>` : ''}
+                ${inst && inst.energies.length > 0 ? `<div class="mt-1.5 text-xs bg-black/35 rounded-lg px-2 py-1">부착 에너지: ${inst.energies.map(e => TYPE_META[e]?.icon || '⭐').join(' ')}</div>` : ''}
+                ${inst && inst.status && STATUS_META[inst.status] ? `<div class="mt-1 inline-block text-xs px-2 py-0.5 rounded ${STATUS_META[inst.status].color} font-bold">${STATUS_META[inst.status].icon} ${STATUS_META[inst.status].label}</div>` : ''}
+              </div>
+            </div>
+            <div class="space-y-1.5 mt-3">
+              ${def.attacks.map(a => {
+                const effTag = a.effect || (a.status ? 'status_apply' : null);
+                const effBadge = effTag && EFFECT_BADGE_META[effTag]
+                  ? `<span class="inline-block mt-1 px-1.5 py-0.5 rounded border text-[10px] font-bold ${EFFECT_BADGE_META[effTag].cls}">${EFFECT_BADGE_META[effTag].label}</span>`
+                  : '';
+                return `
+                <div class="bg-black/40 rounded-xl p-2.5 text-xs">
+                  <div class="flex items-center justify-between font-black">
+                    <span>${a.cost.map(c => TYPE_META[c]?.icon || '⭐').join('')} ${a.name}</span>
+                    <span class="text-yellow-300 text-sm">${a.dmg}</span>
+                  </div>
+                  ${effBadge}
+                  ${a.desc ? `<div class="text-[11px] text-slate-200 mt-1 leading-snug">${a.desc}</div>` : ''}
+                </div>
+              `;
+              }).join('')}
+            </div>
+            <div class="flex items-center justify-between text-[11px] bg-black/35 rounded-lg px-2.5 py-1.5 mt-3 font-bold">
+              <span>약점: ${weakStr}</span>
+              <span>저항: ${resStr}</span>
+              <span>후퇴: ${'⭐'.repeat(def.retreat) || '0'}</span>
+            </div>
+          </div>
+        `;
+      } else {
+        const bgClass = def.category === 'energy'
+          ? (TYPE_META[def.energyType]?.bg || 'type-energy')
+          : (def.subType === 'item' ? 'type-item' : def.subType === 'supporter' ? 'type-supporter' : 'type-stadium');
+        const label = def.category === 'energy' ? '에너지' : (def.subType === 'item' ? '트레이너스 · 아이템' : def.subType === 'supporter' ? '트레이너스 · 서포트' : '트레이너스 · 스타디움');
+        html = `
+          <div class="rounded-2xl p-5 ${bgClass} text-white text-center shadow-inner">
+            <div class="inline-block px-2.5 py-0.5 rounded-full bg-black/40 text-xs font-black mb-2">${label}</div>
+            <div class="text-5xl my-2">${def.icon || '🃏'}</div>
+            <div class="text-xl font-black mb-2">${def.name}</div>
+            <p class="text-xs sm:text-sm bg-black/35 rounded-xl p-3 leading-relaxed">${def.desc || ''}</p>
+          </div>
+        `;
+      }
+
+      document.getElementById('cardModalContent').innerHTML = html;
+      const actEl = document.getElementById('cardModalActions');
+      actEl.innerHTML = '';
+      actions.forEach(a => {
+        const b = document.createElement('button');
+        b.className = `w-full py-3 rounded-xl font-black text-sm shadow transition ${a.cls}`;
+        b.textContent = a.label;
+        b.onclick = a.fn;
+        actEl.appendChild(b);
+      });
+
+      document.getElementById('cardModal').classList.remove('hidden');
+    }
+
+    function closeCardModal() { document.getElementById('cardModal').classList.add('hidden'); }
+
+    function openPicker(title, desc, items, allowCancel = true) {
+      document.getElementById('pickerTitle').textContent = title;
+      document.getElementById('pickerDesc').textContent = desc;
+      document.getElementById('pickerCancelBtn').classList.toggle('hidden', !allowCancel);
+      const grid = document.getElementById('pickerGrid');
+      grid.innerHTML = '';
+      items.forEach(it => {
+        const wrap = document.createElement('div');
+        wrap.className = 'flex flex-col items-center gap-1 cursor-pointer';
+        wrap.innerHTML = `${renderCardMini(it.cardId, { small: true })}<span class="text-[11px] font-bold text-yellow-200 text-center">${it.sub || ''}</span>`;
+        wrap.onclick = it.onClick;
+        grid.appendChild(wrap);
+      });
+      document.getElementById('pickerModal').classList.remove('hidden');
+    }
+
+    function closePickerModal() { document.getElementById('pickerModal').classList.add('hidden'); }
+
+    function flipCoinAnimated(label) {
+      return new Promise(resolve => {
+        const heads = Math.random() < 0.5;
+        const ov = document.getElementById('coinOverlay');
+        const disc = document.getElementById('coinDisc');
+        const txt = document.getElementById('coinResultText');
+        ov.classList.remove('hidden');
+        disc.classList.remove('coin-spin');
+        void disc.offsetWidth;
+        disc.classList.add('coin-spin');
+        txt.textContent = `${label} — 던지는 중...`;
+        SFX.coin(heads);
+        setTimeout(() => {
+          disc.textContent = heads ? '👑' : '✖️';
+          txt.textContent = `${label}: ${heads ? '앞면! (성공)' : '뒷면! (실패)'}`;
+          setTimeout(() => {
+            ov.classList.add('hidden');
+            disc.textContent = '🪙';
+            resolve(heads);
+          }, 850);
+        }, 680);
+      });
+    }
+
+    /* =========================================================================
+       10. DECK EDITOR
+       ========================================================================= */
+    let editorDeck = null;
+    let editorFilter = 'all';
+    let editorTypeFilter = 'all';
+
+    function openDeckEditor() {
+      if (!cardsLoaded) { showToast('카드 데이터를 불러오는 중입니다...', true); return; }
+      const sel = document.getElementById('editorDeckSelect');
+      const decks = getAllDecks();
+      sel.innerHTML = decks.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+      loadDeckIntoEditor(selectedMyDeckId || decks[0].id);
+      showView('editor');
+    }
+
+    function closeDeckEditor() {
+      renderLobbyDecks();
+      showView('lobby');
+    }
+
+    function loadDeckIntoEditor(deckId) {
+      const found = getAllDecks().find(d => d.id === deckId) || SAMPLE_DECKS[0];
+      editorDeck = {
+        id: found.id.startsWith('sample_') ? 'custom_' + Date.now() : found.id,
+        name: found.id.startsWith('sample_') ? found.name + ' (수정)' : found.name,
+        coverDex: found.coverDex || 25,
+        color: found.color || 'from-indigo-500 to-purple-600',
+        cards: { ...found.cards }
+      };
+      document.getElementById('editorDeckName').value = editorDeck.name;
+      renderEditor();
+    }
+
+    function createBlankDeck() {
+      editorDeck = {
+        id: 'custom_' + Date.now(),
+        name: '⭐ 나만의 60장 덱',
+        coverDex: 151,
+        color: 'from-pink-500 to-indigo-600',
+        cards: {}
+      };
+      document.getElementById('editorDeckName').value = editorDeck.name;
+      renderEditor();
+    }
+
+    function setEditorFilter(f) {
+      editorFilter = f;
+      document.querySelectorAll('.ed-filter').forEach(b => {
+        b.className = b.dataset.f === f
+          ? 'ed-filter px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white'
+          : 'ed-filter px-3 py-1 rounded-lg text-xs font-bold bg-slate-700 text-slate-300';
+      });
+      const typeBar = document.getElementById('editorTypeFilters');
+      if (typeBar) typeBar.classList.toggle('hidden', f === 'trainer');
+      renderEditor();
+    }
+
+    function setEditorTypeFilter(t) {
+      editorTypeFilter = t;
+      document.querySelectorAll('.ed-type-filter').forEach(b => {
+        b.className = b.dataset.t === t
+          ? 'ed-type-filter px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-600 text-white'
+          : 'ed-type-filter px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-700 text-slate-300';
+      });
+      renderEditor();
+    }
+
+    function addCardToEditor(cardId) {
+      const def = CARDS[cardId];
+      const cur = editorDeck.cards[cardId] || 0;
+      const total = Object.values(editorDeck.cards).reduce((s, n) => s + n, 0);
+      if (total >= 60) { showToast('덱은 최대 60장까지만 넣을 수 있습니다!', true); return; }
+      const isBasicEnergy = def.category === 'energy' && !def.isDouble;
+      if (!isBasicEnergy && cur >= 4) { showToast('같은 이름 카드는 최대 4장까지 넣을 수 있습니다!', true); return; }
+      editorDeck.cards[cardId] = cur + 1;
+      if (def.category === 'pokemon' && def.dexId) editorDeck.coverDex = def.dexId;
+      SFX.click();
+      renderEditor();
+    }
+
+    function removeCardFromEditor(cardId) {
+      if (!editorDeck.cards[cardId]) return;
+      editorDeck.cards[cardId]--;
+      if (editorDeck.cards[cardId] <= 0) delete editorDeck.cards[cardId];
+      SFX.click();
+      renderEditor();
+    }
+
+    function renderEditor() {
+      const poolEl = document.getElementById('editorCardPool');
+      const query = (document.getElementById('editorSearchInput')?.value || '').trim().toLowerCase();
+      const allCards = Object.values(CARDS).filter(c => {
+        if (editorFilter !== 'all' && c.category !== editorFilter) return false;
+        if (editorTypeFilter !== 'all') {
+          if (c.category === 'pokemon' && c.type !== editorTypeFilter) return false;
+          if (c.category === 'energy' && c.energyType !== editorTypeFilter) return false;
+          if (c.category === 'trainer') return false;
+        }
+        if (query && !c.name.toLowerCase().includes(query)) return false;
+        return true;
+      });
+      poolEl.innerHTML = allCards.map(c => {
+        const cnt = editorDeck.cards[c.id] || 0;
+        return `
+          <div class="flex flex-col items-center gap-1 bg-slate-900/70 p-2 rounded-xl border border-slate-700">
+            <div onclick="SFX.click(); openCardModal('${c.id}')">${renderCardMini(c.id, { small: true })}</div>
+            <div class="flex items-center gap-2 mt-1">
+              <button onclick="removeCardFromEditor('${c.id}')" class="w-7 h-7 rounded-lg bg-rose-600 hover:bg-rose-500 font-black text-sm">-</button>
+              <span class="text-xs font-black w-5 text-center">${cnt}</span>
+              <button onclick="addCardToEditor('${c.id}')" class="w-7 h-7 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-black text-sm">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const listEl = document.getElementById('editorDeckList');
+      const entries = Object.entries(editorDeck.cards);
+      const total = entries.reduce((s, [, n]) => s + n, 0);
+      const hasBasic = entries.some(([id]) => CARDS[id]?.category === 'pokemon' && CARDS[id]?.stage === 0);
+
+      document.getElementById('editorCountText').textContent = total;
+      const badge = document.getElementById('deckValidationBadge');
+      if (total === 60 && hasBasic) {
+        badge.className = 'px-3 py-2 rounded-xl text-xs font-black bg-emerald-950 text-emerald-300 border border-emerald-500/40';
+        badge.textContent = `✅ 60 / 60장 (공식 룰 통과!)`;
+      } else {
+        badge.className = 'px-3 py-2 rounded-xl text-xs font-black bg-rose-950 text-rose-300 border border-rose-500/40';
+        badge.textContent = `⚠️ ${total} / 60장 ${!hasBasic ? '(기본 포켓몬 필요)' : '(정확히 60장 필요)'}`;
+      }
+
+      listEl.innerHTML = entries.map(([id, cnt]) => `
+        <div class="flex items-center justify-between bg-slate-900/80 px-2.5 py-1.5 rounded-lg text-xs">
+          <span class="font-bold text-slate-200 truncate">${CARDS[id]?.name || id}</span>
+          <div class="flex items-center gap-2">
+            <span class="text-yellow-300 font-black">${cnt}장</span>
+            <button onclick="removeCardFromEditor('${id}')" class="px-1.5 py-0.5 rounded bg-rose-700 hover:bg-rose-600 font-bold">-</button>
+          </div>
+        </div>
+      `).join('') || `<div class="text-xs text-slate-500 text-center py-6">왼쪽에서 카드를 추가해 보세요!</div>`;
+    }
+
+    function saveCurrentDeck() {
+      const total = Object.values(editorDeck.cards).reduce((s, n) => s + n, 0);
+      if (total !== 60) { showToast(`정확히 60장을 맞춰야 저장할 수 있습니다! (현재 ${total}장)`, true); return; }
+      editorDeck.name = document.getElementById('editorDeckName').value.trim() || '나만의 덱';
+      const idx = customDecks.findIndex(d => d.id === editorDeck.id);
+      if (idx >= 0) customDecks[idx] = { ...editorDeck };
+      else customDecks.push({ ...editorDeck });
+      localStorage.setItem('ptcg60_custom_decks', JSON.stringify(customDecks));
+      selectedMyDeckId = editorDeck.id;
+      SFX.evolve();
+      showToast(`💾 [${editorDeck.name}] 저장 완료!`);
+      renderLobbyDecks();
+    }
+
+    function exportDeckJson() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(editorDeck, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", `${editorDeck.name.replace(/\s+/g, '_')}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function importDeckJson(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.cards) {
+            editorDeck = { ...parsed, id: 'custom_' + Date.now() };
+            document.getElementById('editorDeckName').value = editorDeck.name || '불러온 덱';
+            SFX.trainer();
+            renderEditor();
+            showToast('📥 덱을 불러왔습니다!');
+          }
+        } catch (err) { showToast('올바른 JSON 덱 파일이 아닙니다.', true); }
+      };
+      reader.readAsText(file);
+    }
+
+    /* =========================================================================
+       11. VIEW NAVIGATION & INIT
+       ========================================================================= */
+    function showView(v) {
+      document.getElementById('viewLobby').classList.toggle('hidden', v !== 'lobby');
+      document.getElementById('viewBattle').classList.toggle('hidden', v !== 'battle');
+      document.getElementById('viewEditor').classList.toggle('hidden', v !== 'editor');
+      document.getElementById('btnHome').classList.toggle('hidden', v === 'lobby');
+    }
+
+    function goHomeConfirm() {
+      stopHeartbeat();
+      clearSessionInfo();
+      hideReconnectOverlay();
+      document.getElementById('waitingOverlay').classList.add('hidden');
+      document.getElementById('gameOverModal').classList.add('hidden');
+      showView('lobby');
+      renderLobbyDecks();
+    }
+
+    function returnToLobby() {
+      stopHeartbeat();
+      clearSessionInfo();
+      hideReconnectOverlay();
+      document.getElementById('waitingOverlay').classList.add('hidden');
+      document.getElementById('gameOverModal').classList.add('hidden');
+      showView('lobby');
+    }
+
+    function toggleBattleLog() { document.getElementById('logModal').classList.toggle('hidden'); }
+    function openRulesModal() { document.getElementById('rulesModal').classList.remove('hidden'); }
+    function closeRulesModal() { document.getElementById('rulesModal').classList.add('hidden'); }
+
+    window.onload = async () => {
+      SFX.init();
+      await loadCardsDatabase();
+      loadSavedDecks();
+      renderLobbyDecks();
+      setRuleDifficulty('easy');
+      setCpuLevel('easy');
+      selectLobbyTab('cpu');
+    };
+  </script>
+</body>
+</html>

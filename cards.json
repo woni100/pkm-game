@@ -1,0 +1,2730 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2026-12-13 09:41:51",
+  "totalCards": 113,
+  "cards": {
+    "charmander": {
+      "id": "charmander",
+      "name": "파이리",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "fire",
+      "dexId": 4,
+      "hp": 70,
+      "weakness": "water",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "불꽃세례",
+          "cost": [
+            "fire"
+          ],
+          "dmg": 20,
+          "desc": ""
+        },
+        {
+          "name": "할퀴기",
+          "cost": [
+            "fire",
+            "colorless"
+          ],
+          "dmg": 30,
+          "desc": ""
+        }
+      ]
+    },
+    "charmeleon": {
+      "id": "charmeleon",
+      "name": "리자드",
+      "category": "pokemon",
+      "stage": 1,
+      "evolvesFrom": "파이리",
+      "type": "fire",
+      "dexId": 5,
+      "hp": 100,
+      "weakness": "water",
+      "resistance": null,
+      "retreat": 2,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "화염방사",
+          "cost": [
+            "fire",
+            "fire"
+          ],
+          "dmg": 60,
+          "desc": ""
+        }
+      ]
+    },
+    "charizard_ex": {
+      "id": "charizard_ex",
+      "name": "리자몽 ex",
+      "category": "pokemon",
+      "stage": 2,
+      "evolvesFrom": "리자드",
+      "baseName": "파이리",
+      "type": "fire",
+      "dexId": 6,
+      "hp": 330,
+      "weakness": "water",
+      "resistance": null,
+      "retreat": 2,
+      "isEx": true,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "브레이브윙",
+          "cost": [
+            "fire"
+          ],
+          "dmg": 60,
+          "desc": "상대에게 강한 불꽃 공격"
+        },
+        {
+          "name": "버닝다크",
+          "cost": [
+            "fire",
+            "fire"
+          ],
+          "dmg": 180,
+          "desc": "상대가 가져간 프라이즈 1장당 +30 대미지",
+          "effect": "burning_dark",
+          "effectParams": {
+            "perPrize": 30
+          }
+        }
+      ]
+    },
+    "ponyta": {
+      "id": "ponyta",
+      "name": "포니타",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "fire",
+      "dexId": 77,
+      "hp": 70,
+      "weakness": "water",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "몸통박치기",
+          "cost": [
+            "fire"
+          ],
+          "dmg": 20,
+          "desc": ""
+        }
+      ]
+    },
+    "rapidash": {
+      "id": "rapidash",
+      "name": "날쌩마",
+      "category": "pokemon",
+      "stage": 1,
+      "evolvesFrom": "포니타",
+      "type": "fire",
+      "dexId": 78,
+      "hp": 110,
+      "weakness": "water",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "불꽃바퀴",
+          "cost": [
+            "fire",
+            "colorless"
+          ],
+          "dmg": 60,
+          "desc": "정식모드: 상대를 화상으로 만든다",
+          "effect": "status_apply",
+          "effectParams": {
+            "status": "burn",
+            "coin": false
+          }
+        }
+      ]
+    },
+    "torkoal": {
+      "id": "torkoal",
+      "name": "코터스",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "fire",
+      "dexId": 324,
+      "hp": 130,
+      "weakness": "water",
+      "resistance": null,
+      "retreat": 3,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "열풍",
+          "cost": [
+            "fire",
+            "fire"
+          ],
+          "dmg": 80,
+          "desc": "높은 HP로 버티는 탱커"
+        }
+      ]
+    },
+    "pikachu": {
+      "id": "pikachu",
+      "name": "피카츄",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "lightning",
+      "dexId": 25,
+      "hp": 70,
+      "weakness": "fighting",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "전기쇼크",
+          "cost": [
+            "lightning"
+          ],
+          "dmg": 20,
+          "desc": ""
+        },
+        {
+          "name": "일렉트릭볼",
+          "cost": [
+            "lightning",
+            "colorless"
+          ],
+          "dmg": 40,
+          "desc": ""
+        }
+      ]
+    },
+    "raichu": {
+      "id": "raichu",
+      "name": "라이츄",
+      "category": "pokemon",
+      "stage": 1,
+      "evolvesFrom": "피카츄",
+      "type": "lightning",
+      "dexId": 26,
+      "hp": 120,
+      "weakness": "fighting",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "10만볼트",
+          "cost": [
+            "lightning",
+            "colorless"
+          ],
+          "dmg": 70,
+          "desc": "정식모드: 코인 앞면이면 마비",
+          "effect": "status_apply",
+          "effectParams": {
+            "status": "paralyzed",
+            "coin": true
+          }
+        }
+      ]
+    },
+    "pikachu_ex": {
+      "id": "pikachu_ex",
+      "name": "피카츄 ex",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "lightning",
+      "dexId": 25,
+      "hp": 200,
+      "weakness": "fighting",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": true,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "피카볼트",
+          "cost": [
+            "lightning",
+            "colorless"
+          ],
+          "dmg": 90,
+          "desc": "빠른 기본 ex 공격"
+        },
+        {
+          "name": "토파즈볼트",
+          "cost": [
+            "lightning",
+            "lightning",
+            "colorless"
+          ],
+          "dmg": 210,
+          "desc": "강력한 번개 일격!"
+        }
+      ]
+    },
+    "magnemite": {
+      "id": "magnemite",
+      "name": "코일",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "lightning",
+      "dexId": 81,
+      "hp": 60,
+      "weakness": "fighting",
+      "resistance": "metal",
+      "retreat": 1,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "스파크",
+          "cost": [
+            "lightning"
+          ],
+          "dmg": 20,
+          "desc": ""
+        }
+      ]
+    },
+    "magneton": {
+      "id": "magneton",
+      "name": "레어코일",
+      "category": "pokemon",
+      "stage": 1,
+      "evolvesFrom": "코일",
+      "type": "lightning",
+      "dexId": 82,
+      "hp": 90,
+      "weakness": "fighting",
+      "resistance": "metal",
+      "retreat": 1,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "트라이어택",
+          "cost": [
+            "lightning",
+            "colorless"
+          ],
+          "dmg": 50,
+          "desc": ""
+        }
+      ]
+    },
+    "magnezone": {
+      "id": "magnezone",
+      "name": "자포코일",
+      "category": "pokemon",
+      "stage": 2,
+      "evolvesFrom": "레어코일",
+      "baseName": "코일",
+      "type": "lightning",
+      "dexId": 462,
+      "hp": 160,
+      "weakness": "fighting",
+      "resistance": "metal",
+      "retreat": 2,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "기가볼트",
+          "cost": [
+            "lightning",
+            "lightning"
+          ],
+          "dmg": 130,
+          "desc": ""
+        }
+      ]
+    },
+    "pachirisu": {
+      "id": "pachirisu",
+      "name": "파치리스",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "lightning",
+      "dexId": 417,
+      "hp": 70,
+      "weakness": "fighting",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "찌릿드로우",
+          "cost": [
+            "colorless"
+          ],
+          "dmg": 10,
+          "desc": "카드를 2장 뽑는다",
+          "effect": "draw_cards",
+          "effectParams": {
+            "count": 2
+          }
+        }
+      ]
+    },
+    "squirtle": {
+      "id": "squirtle",
+      "name": "꼬부기",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "water",
+      "dexId": 7,
+      "hp": 70,
+      "weakness": "lightning",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "물대포",
+          "cost": [
+            "water"
+          ],
+          "dmg": 20,
+          "desc": ""
+        }
+      ]
+    },
+    "wartortle": {
+      "id": "wartortle",
+      "name": "어니부기",
+      "category": "pokemon",
+      "stage": 1,
+      "evolvesFrom": "꼬부기",
+      "type": "water",
+      "dexId": 8,
+      "hp": 100,
+      "weakness": "lightning",
+      "resistance": null,
+      "retreat": 2,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "아쿠아테일",
+          "cost": [
+            "water",
+            "water"
+          ],
+          "dmg": 60,
+          "desc": ""
+        }
+      ]
+    },
+    "blastoise_ex": {
+      "id": "blastoise_ex",
+      "name": "거북왕 ex",
+      "category": "pokemon",
+      "stage": 2,
+      "evolvesFrom": "어니부기",
+      "baseName": "꼬부기",
+      "type": "water",
+      "dexId": 9,
+      "hp": 330,
+      "weakness": "lightning",
+      "resistance": null,
+      "retreat": 3,
+      "isEx": true,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "트윈캐논",
+          "cost": [
+            "water",
+            "water"
+          ],
+          "dmg": 140,
+          "desc": "강력한 쌍포 물대포"
+        },
+        {
+          "name": "하이드로펌프",
+          "cost": [
+            "water",
+            "water",
+            "water"
+          ],
+          "dmg": 220,
+          "desc": "초강력 물 공격!"
+        }
+      ]
+    },
+    "lapras": {
+      "id": "lapras",
+      "name": "라프라스",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "water",
+      "dexId": 131,
+      "hp": 130,
+      "weakness": "lightning",
+      "resistance": null,
+      "retreat": 2,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "냉동빔",
+          "cost": [
+            "water",
+            "water"
+          ],
+          "dmg": 70,
+          "desc": "높은 HP의 기본 포켓몬"
+        }
+      ]
+    },
+    "staryu": {
+      "id": "staryu",
+      "name": "별가사리",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "water",
+      "dexId": 120,
+      "hp": 60,
+      "weakness": "lightning",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "스피드스타",
+          "cost": [
+            "water"
+          ],
+          "dmg": 20,
+          "desc": ""
+        }
+      ]
+    },
+    "starmie": {
+      "id": "starmie",
+      "name": "아쿠스타",
+      "category": "pokemon",
+      "stage": 1,
+      "evolvesFrom": "별가사리",
+      "type": "water",
+      "dexId": 121,
+      "hp": 100,
+      "weakness": "lightning",
+      "resistance": null,
+      "retreat": 0,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "사이코웨이브",
+          "cost": [
+            "water",
+            "colorless"
+          ],
+          "dmg": 60,
+          "desc": "후퇴 비용 0! 정식모드: 혼란",
+          "effect": "status_apply",
+          "effectParams": {
+            "status": "confused",
+            "coin": false
+          }
+        }
+      ]
+    },
+    "bulbasaur": {
+      "id": "bulbasaur",
+      "name": "이상해씨",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "grass",
+      "dexId": 1,
+      "hp": 70,
+      "weakness": "fire",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "덩굴채찍",
+          "cost": [
+            "grass"
+          ],
+          "dmg": 20,
+          "desc": ""
+        }
+      ]
+    },
+    "ivysaur": {
+      "id": "ivysaur",
+      "name": "이상해풀",
+      "category": "pokemon",
+      "stage": 1,
+      "evolvesFrom": "이상해씨",
+      "type": "grass",
+      "dexId": 2,
+      "hp": 100,
+      "weakness": "fire",
+      "resistance": null,
+      "retreat": 2,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "잎날가르기",
+          "cost": [
+            "grass",
+            "colorless"
+          ],
+          "dmg": 60,
+          "desc": ""
+        }
+      ]
+    },
+    "venusaur_ex": {
+      "id": "venusaur_ex",
+      "name": "이상해꽃 ex",
+      "category": "pokemon",
+      "stage": 2,
+      "evolvesFrom": "이상해풀",
+      "baseName": "이상해씨",
+      "type": "grass",
+      "dexId": 3,
+      "hp": 340,
+      "weakness": "fire",
+      "resistance": null,
+      "retreat": 3,
+      "isEx": true,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "맹독채찍",
+          "cost": [
+            "grass",
+            "colorless"
+          ],
+          "dmg": 120,
+          "desc": "정식모드: 상대를 독으로 만든다",
+          "effect": "status_apply",
+          "effectParams": {
+            "status": "poison",
+            "coin": false
+          }
+        },
+        {
+          "name": "솔라리커버",
+          "cost": [
+            "grass",
+            "grass",
+            "colorless"
+          ],
+          "dmg": 180,
+          "desc": "자신의 HP를 60 회복한다",
+          "effect": "heal_self",
+          "effectParams": {
+            "amount": 60
+          }
+        }
+      ]
+    },
+    "scyther": {
+      "id": "scyther",
+      "name": "스라크",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "grass",
+      "dexId": 123,
+      "hp": 90,
+      "weakness": "fire",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "연속자르기",
+          "cost": [
+            "grass",
+            "colorless"
+          ],
+          "dmg": 50,
+          "desc": ""
+        }
+      ]
+    },
+    "oddish": {
+      "id": "oddish",
+      "name": "뚜벅쵸",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "grass",
+      "dexId": 43,
+      "hp": 60,
+      "weakness": "fire",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "흡수",
+          "cost": [
+            "grass"
+          ],
+          "dmg": 20,
+          "desc": ""
+        }
+      ]
+    },
+    "gloom": {
+      "id": "gloom",
+      "name": "냄새꼬",
+      "category": "pokemon",
+      "stage": 1,
+      "evolvesFrom": "뚜벅쵸",
+      "type": "grass",
+      "dexId": 44,
+      "hp": 90,
+      "weakness": "fire",
+      "resistance": null,
+      "retreat": 2,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "수면가루",
+          "cost": [
+            "grass",
+            "colorless"
+          ],
+          "dmg": 40,
+          "desc": "정식모드: 상대를 잠듦으로 만든다",
+          "effect": "status_apply",
+          "effectParams": {
+            "status": "asleep",
+            "coin": false
+          }
+        }
+      ]
+    },
+    "mewtwo_ex": {
+      "id": "mewtwo_ex",
+      "name": "뮤츠 ex",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "psychic",
+      "dexId": 150,
+      "hp": 230,
+      "weakness": "darkness",
+      "resistance": "fighting",
+      "retreat": 2,
+      "isEx": true,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "사이코키네시스",
+          "cost": [
+            "psychic",
+            "colorless"
+          ],
+          "dmg": 90,
+          "desc": "강력한 초능력 공격"
+        },
+        {
+          "name": "포톤키네시스",
+          "cost": [
+            "psychic",
+            "psychic",
+            "colorless"
+          ],
+          "dmg": 190,
+          "desc": "압도적인 에스퍼 일격!"
+        }
+      ]
+    },
+    "mew_ex": {
+      "id": "mew_ex",
+      "name": "뮤 ex",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "psychic",
+      "dexId": 151,
+      "hp": 180,
+      "weakness": "darkness",
+      "resistance": "fighting",
+      "retreat": 0,
+      "isEx": true,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "게놈핵",
+          "cost": [
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 110,
+          "desc": "후퇴 비용 0! 만능 무색 에너지 공격"
+        }
+      ]
+    },
+    "ralts": {
+      "id": "ralts",
+      "name": "랄토스",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "psychic",
+      "dexId": 280,
+      "hp": 70,
+      "weakness": "darkness",
+      "resistance": "fighting",
+      "retreat": 1,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "염동력",
+          "cost": [
+            "psychic"
+          ],
+          "dmg": 20,
+          "desc": ""
+        }
+      ]
+    },
+    "kirlia": {
+      "id": "kirlia",
+      "name": "킬리아",
+      "category": "pokemon",
+      "stage": 1,
+      "evolvesFrom": "랄토스",
+      "type": "psychic",
+      "dexId": 281,
+      "hp": 90,
+      "weakness": "darkness",
+      "resistance": "fighting",
+      "retreat": 1,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "매지컬샷",
+          "cost": [
+            "psychic",
+            "colorless"
+          ],
+          "dmg": 50,
+          "desc": ""
+        }
+      ]
+    },
+    "gardevoir": {
+      "id": "gardevoir",
+      "name": "가디안",
+      "category": "pokemon",
+      "stage": 2,
+      "evolvesFrom": "킬리아",
+      "baseName": "랄토스",
+      "type": "psychic",
+      "dexId": 282,
+      "hp": 150,
+      "weakness": "darkness",
+      "resistance": "fighting",
+      "retreat": 2,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "문포스",
+          "cost": [
+            "psychic",
+            "psychic"
+          ],
+          "dmg": 120,
+          "desc": ""
+        }
+      ]
+    },
+    "clefairy": {
+      "id": "clefairy",
+      "name": "삐삐",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "psychic",
+      "dexId": 35,
+      "hp": 70,
+      "weakness": "metal",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "달빛드로우",
+          "cost": [
+            "colorless"
+          ],
+          "dmg": 10,
+          "desc": "카드를 2장 뽑는다",
+          "effect": "draw_cards",
+          "effectParams": {
+            "count": 2
+          }
+        }
+      ]
+    },
+    "eevee": {
+      "id": "eevee",
+      "name": "이브이",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "colorless",
+      "dexId": 133,
+      "hp": 70,
+      "weakness": "fighting",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "전광석화",
+          "cost": [
+            "colorless"
+          ],
+          "dmg": 20,
+          "desc": ""
+        }
+      ]
+    },
+    "snorlax": {
+      "id": "snorlax",
+      "name": "잠만보",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "colorless",
+      "dexId": 143,
+      "hp": 150,
+      "weakness": "fighting",
+      "resistance": null,
+      "retreat": 3,
+      "isEx": false,
+      "set": "core",
+      "attacks": [
+        {
+          "name": "헤비임팩트",
+          "cost": [
+            "colorless",
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 110,
+          "desc": "어느 덱에나 넣을 수 있는 무색 탱커"
+        }
+      ]
+    },
+    "nest_ball": {
+      "id": "nest_ball",
+      "name": "네스트볼",
+      "category": "trainer",
+      "subType": "item",
+      "icon": "🟢",
+      "desc": "덱에서 기본 포켓몬 1장을 골라 벤치에 낸다."
+    },
+    "ultra_ball": {
+      "id": "ultra_ball",
+      "name": "하이퍼볼",
+      "category": "trainer",
+      "subType": "item",
+      "icon": "🟡",
+      "desc": "덱에서 원하는 포켓몬(진화 포함) 1장을 패로 가져온다."
+    },
+    "rare_candy": {
+      "id": "rare_candy",
+      "name": "이상한사탕",
+      "category": "trainer",
+      "subType": "item",
+      "icon": "🍬",
+      "desc": "기본 포켓몬을 1진화를 건너뛰고 2진화 포켓몬으로 바로 진화시킨다."
+    },
+    "electric_gen": {
+      "id": "electric_gen",
+      "name": "일렉트릭 제너레이터",
+      "category": "trainer",
+      "subType": "item",
+      "icon": "⚡",
+      "desc": "덱 위 5장에서 번개 에너지를 최대 2장 찾아 벤치 포켓몬에게 붙인다."
+    },
+    "potion": {
+      "id": "potion",
+      "name": "상처약",
+      "category": "trainer",
+      "subType": "item",
+      "icon": "🧪",
+      "desc": "내 배틀 포켓몬의 HP를 40 회복한다."
+    },
+    "switch_card": {
+      "id": "switch_card",
+      "name": "포켓몬 교체",
+      "category": "trainer",
+      "subType": "item",
+      "icon": "🔄",
+      "desc": "내 배틀 포켓몬과 벤치 포켓몬을 에너지 소모 없이 교체한다."
+    },
+    "energy_retrieval": {
+      "id": "energy_retrieval",
+      "name": "에너지 회수",
+      "category": "trainer",
+      "subType": "item",
+      "icon": "♻️",
+      "desc": "트래쉬에서 기본 에너지를 최대 2장 패로 가져온다."
+    },
+    "great_ball": {
+      "id": "great_ball",
+      "name": "슈퍼볼",
+      "category": "trainer",
+      "subType": "item",
+      "icon": "🔵",
+      "desc": "덱 위 7장에서 포켓몬 1장을 골라 패로 가져온다."
+    },
+    "big_charm": {
+      "id": "big_charm",
+      "name": "큰 부적",
+      "category": "trainer",
+      "subType": "item",
+      "icon": "🛡️",
+      "desc": "내 배틀 포켓몬의 최대 HP와 현재 HP를 +30 올려준다."
+    },
+    "pokemon_catcher": {
+      "id": "pokemon_catcher",
+      "name": "포켓몬 캐처",
+      "category": "trainer",
+      "subType": "item",
+      "icon": "🎯",
+      "desc": "코인을 던져 앞면이면 상대 벤치 포켓몬을 배틀필드로 부른다."
+    },
+    "prof_research": {
+      "id": "prof_research",
+      "name": "박사의 연구",
+      "category": "trainer",
+      "subType": "supporter",
+      "icon": "👨‍🔬",
+      "desc": "내 손패를 모두 버리고 덱에서 7장 뽑는다."
+    },
+    "nemona": {
+      "id": "nemona",
+      "name": "네모",
+      "category": "trainer",
+      "subType": "supporter",
+      "icon": "👧",
+      "desc": "덱에서 카드를 3장 뽑는다."
+    },
+    "boss_orders": {
+      "id": "boss_orders",
+      "name": "보스의 지령",
+      "category": "trainer",
+      "subType": "supporter",
+      "icon": "🕶️",
+      "desc": "상대 벤치 포켓몬 1마리를 골라 배틀필드로 끌어낸다."
+    },
+    "judge": {
+      "id": "judge",
+      "name": "저지맨",
+      "category": "trainer",
+      "subType": "supporter",
+      "icon": "⚖️",
+      "desc": "서로 손패를 덱에 섞고 각각 4장씩 다시 뽑는다."
+    },
+    "magma_basin": {
+      "id": "magma_basin",
+      "name": "마그마의 폭포",
+      "category": "trainer",
+      "subType": "stadium",
+      "icon": "🌋",
+      "desc": "불꽃 포켓몬이 주는 기술 대미지가 +20 된다."
+    },
+    "beach_court": {
+      "id": "beach_court",
+      "name": "비치코트",
+      "category": "trainer",
+      "subType": "stadium",
+      "icon": "🏖️",
+      "desc": "서로의 기본 포켓몬의 후퇴 비용이 1개 줄어든다."
+    },
+    "energy_fire": {
+      "id": "energy_fire",
+      "name": "기본 불꽃 에너지",
+      "category": "energy",
+      "energyType": "fire",
+      "icon": "🔥",
+      "desc": "포켓몬에게 불꽃 에너지 1개를 붙인다."
+    },
+    "energy_lightning": {
+      "id": "energy_lightning",
+      "name": "기본 번개 에너지",
+      "category": "energy",
+      "energyType": "lightning",
+      "icon": "⚡",
+      "desc": "포켓몬에게 번개 에너지 1개를 붙인다."
+    },
+    "energy_water": {
+      "id": "energy_water",
+      "name": "기본 물 에너지",
+      "category": "energy",
+      "energyType": "water",
+      "icon": "💧",
+      "desc": "포켓몬에게 물 에너지 1개를 붙인다."
+    },
+    "energy_grass": {
+      "id": "energy_grass",
+      "name": "기본 풀 에너지",
+      "category": "energy",
+      "energyType": "grass",
+      "icon": "🌿",
+      "desc": "포켓몬에게 풀 에너지 1개를 붙인다."
+    },
+    "energy_psychic": {
+      "id": "energy_psychic",
+      "name": "기본 초 에너지",
+      "category": "energy",
+      "energyType": "psychic",
+      "icon": "🔮",
+      "desc": "포켓몬에게 초 에너지 1개를 붙인다."
+    },
+    "energy_fighting": {
+      "id": "energy_fighting",
+      "name": "기본 격투 에너지",
+      "category": "energy",
+      "energyType": "fighting",
+      "icon": "🥊",
+      "desc": "포켓몬에게 격투 에너지 1개를 붙인다."
+    },
+    "energy_darkness": {
+      "id": "energy_darkness",
+      "name": "기본 악 에너지",
+      "category": "energy",
+      "energyType": "darkness",
+      "icon": "🌙",
+      "desc": "포켓몬에게 악 에너지 1개를 붙인다."
+    },
+    "energy_metal": {
+      "id": "energy_metal",
+      "name": "기본 강철 에너지",
+      "category": "energy",
+      "energyType": "metal",
+      "icon": "⚙️",
+      "desc": "포켓몬에게 강철 에너지 1개를 붙인다."
+    },
+    "double_turbo": {
+      "id": "double_turbo",
+      "name": "더블 터보 에너지",
+      "category": "energy",
+      "energyType": "colorless",
+      "isDouble": true,
+      "icon": "⭐⭐",
+      "desc": "무색 에너지 2개 분량으로 작용한다! (특수 에너지, 최대 4장)"
+    },
+    "tcg_SV5K_089": {
+      "id": "tcg_SV5K_089",
+      "name": "날뛰는우레 ex",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "dragon",
+      "dexId": 1021,
+      "hp": 240,
+      "weakness": null,
+      "resistance": null,
+      "retreat": 3,
+      "isEx": true,
+      "set": "SV5K",
+      "attacks": [
+        {
+          "name": "터뜨린포효",
+          "cost": [
+            "colorless"
+          ],
+          "dmg": 0,
+          "desc": "자신의 패를 모두 트래쉬하고 덱을 6장 뽑는다.",
+          "effect": "draw_cards",
+          "effectParams": {
+            "count": 6
+          }
+        },
+        {
+          "name": "극뇌굉",
+          "cost": [
+            "lightning",
+            "fighting"
+          ],
+          "dmg": 70,
+          "desc": "자신의 필드의 포켓몬에게 붙어 있는 기본 에너지를 원하는 만큼 트래쉬하고 그 장수 × 70데미지를 준다.",
+          "effect": "energy_discard",
+          "effectParams": {
+            "count": 1
+          }
+        }
+      ]
+    },
+    "tcg_SV5K_012": {
+      "id": "tcg_SV5K_012",
+      "name": "꿰뚫는화염 ex",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "fire",
+      "dexId": 1020,
+      "hp": 230,
+      "weakness": "water",
+      "resistance": null,
+      "retreat": 2,
+      "isEx": true,
+      "set": "SV5K",
+      "attacks": [
+        {
+          "name": "히트블라스트",
+          "cost": [
+            "fire",
+            "colorless"
+          ],
+          "dmg": 60,
+          "desc": ""
+        },
+        {
+          "name": "열화맥진",
+          "cost": [
+            "fire",
+            "fire",
+            "colorless"
+          ],
+          "dmg": 260,
+          "desc": ""
+        }
+      ]
+    },
+    "tcg_SV5K_086": {
+      "id": "tcg_SV5K_086",
+      "name": "굽이치는물결 ex",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "water",
+      "dexId": 1009,
+      "hp": 220,
+      "weakness": "lightning",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": true,
+      "set": "SV5K",
+      "attacks": [
+        {
+          "name": "카타르시스 로어",
+          "cost": [
+            "water",
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 120,
+          "desc": "상대의 배틀 포켓몬이 특수 상태라면 120데미지를 추가한다."
+        }
+      ]
+    },
+    "tcg_SV4K_041": {
+      "id": "tcg_SV4K_041",
+      "name": "땅을기는날개",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "fighting",
+      "dexId": 988,
+      "hp": 140,
+      "weakness": "psychic",
+      "resistance": null,
+      "retreat": 3,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "열상노도",
+          "cost": [
+            "fighting",
+            "fighting"
+          ],
+          "dmg": 120,
+          "desc": "이 포켓몬에게도 90데미지를 준다. 상대의 배틀 포켓몬을 화상으로 만든다.",
+          "effect": "status_apply",
+          "effectParams": {
+            "status": "burn",
+            "coin": false
+          }
+        }
+      ]
+    },
+    "tcg_SV4K_043": {
+      "id": "tcg_SV4K_043",
+      "name": "딩루",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "fighting",
+      "dexId": 1003,
+      "hp": 140,
+      "weakness": "grass",
+      "resistance": null,
+      "retreat": 4,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "거만임팩트",
+          "cost": [
+            "fighting",
+            "fighting",
+            "fighting"
+          ],
+          "dmg": 220,
+          "desc": "이 포켓몬에게 데미지 카운터가 4개 이상 올려져 있다면 이 기술은 실패한다."
+        }
+      ]
+    },
+    "tcg_SV4M_009": {
+      "id": "tcg_SV4M_009",
+      "name": "총지엔",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "grass",
+      "dexId": 1001,
+      "hp": 130,
+      "weakness": "fire",
+      "resistance": null,
+      "retreat": 3,
+      "isEx": false,
+      "set": "SV4M",
+      "attacks": [
+        {
+          "name": "탐욕바인드",
+          "cost": [
+            "grass",
+            "grass",
+            "grass",
+            "colorless"
+          ],
+          "dmg": 140,
+          "desc": "상대의 다음 차례에 이 기술을 받은 포켓몬은 기술을 사용하기 위한 에너지가 (무색) 에너지 2개만큼 많아진다."
+        }
+      ]
+    },
+    "tcg_SV4M_012": {
+      "id": "tcg_SV4M_012",
+      "name": "무쇠독나방",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "fire",
+      "dexId": 994,
+      "hp": 130,
+      "weakness": "water",
+      "resistance": null,
+      "retreat": 2,
+      "isEx": false,
+      "set": "SV4M",
+      "attacks": [
+        {
+          "name": "열선",
+          "cost": [
+            "fire",
+            "fire",
+            "colorless"
+          ],
+          "dmg": 120,
+          "desc": "자신의 다음 차례에 이 포켓몬은 「열선」을 사용할 수 없다."
+        }
+      ]
+    },
+    "tcg_SV4M_058": {
+      "id": "tcg_SV4M_058",
+      "name": "무쇠머리",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "colorless",
+      "dexId": 993,
+      "hp": 130,
+      "weakness": "lightning",
+      "resistance": "fighting",
+      "retreat": 2,
+      "isEx": false,
+      "set": "SV4M",
+      "attacks": [
+        {
+          "name": "바리온빔",
+          "cost": [
+            "colorless",
+            "colorless",
+            "colorless",
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 150,
+          "desc": "이 기술은 이 포켓몬에게 「부스트에너지 미래」가 붙어 있다면 (무색) 에너지 3개로 사용할 수 있다."
+        }
+      ]
+    },
+    "tcg_SV4M_021": {
+      "id": "tcg_SV4M_021",
+      "name": "파오젠",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "water",
+      "dexId": 1002,
+      "hp": 120,
+      "weakness": "metal",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4M",
+      "attacks": [
+        {
+          "name": "래스블레이드",
+          "cost": [
+            "water",
+            "water",
+            "colorless"
+          ],
+          "dmg": 130,
+          "desc": "이 포켓몬에게 붙어 있는 에너지를 2개 선택해서 트래쉬한다.",
+          "effect": "energy_discard",
+          "effectParams": {
+            "count": 2
+          }
+        }
+      ]
+    },
+    "tcg_SV4K_026": {
+      "id": "tcg_SV4K_026",
+      "name": "가비루사",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "water",
+      "dexId": 976,
+      "hp": 120,
+      "weakness": "lightning",
+      "resistance": null,
+      "retreat": 2,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "하이드로펌프",
+          "cost": [
+            "colorless",
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 60,
+          "desc": "이 포켓몬에게 붙어 있는 (물) 에너지의 개수 × 20데미지를 추가한다."
+        }
+      ]
+    },
+    "tcg_SV4M_039": {
+      "id": "tcg_SV4M_039",
+      "name": "롱스톤",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "fighting",
+      "dexId": 95,
+      "hp": 120,
+      "weakness": "grass",
+      "resistance": null,
+      "retreat": 4,
+      "isEx": false,
+      "set": "SV4M",
+      "attacks": [
+        {
+          "name": "단단한박치기",
+          "cost": [
+            "colorless"
+          ],
+          "dmg": 20,
+          "desc": "동전을 1번 던져서 앞면이 나오면 상대의 다음 차례에 이 포켓몬은 기술의 데미지나 효과를 받지 않는다."
+        },
+        {
+          "name": "랜드크래시",
+          "cost": [
+            "colorless",
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 80,
+          "desc": ""
+        }
+      ]
+    },
+    "tcg_SV4M_053": {
+      "id": "tcg_SV4M_053",
+      "name": "밀탱크",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "colorless",
+      "dexId": 241,
+      "hp": 120,
+      "weakness": "fighting",
+      "resistance": null,
+      "retreat": 2,
+      "isEx": false,
+      "set": "SV4M",
+      "attacks": [
+        {
+          "name": "발랄태클",
+          "cost": [
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 60,
+          "desc": "이 차례에 이 포켓몬이 HP를 회복했다면 90데미지를 추가한다."
+        }
+      ]
+    },
+    "tcg_SV4K_053": {
+      "id": "tcg_SV4K_053",
+      "name": "사나운버섯",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "darkness",
+      "dexId": 986,
+      "hp": 120,
+      "weakness": "grass",
+      "resistance": null,
+      "retreat": 3,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "난동해머",
+          "cost": [
+            "darkness",
+            "darkness",
+            "colorless"
+          ],
+          "dmg": 120,
+          "desc": "자신의 다음 차례에 이 포켓몬은 기술을 사용할 수 없다."
+        }
+      ]
+    },
+    "tcg_SV4K_003": {
+      "id": "tcg_SV4K_003",
+      "name": "마라카치",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "grass",
+      "dexId": 556,
+      "hp": 110,
+      "weakness": "fire",
+      "resistance": null,
+      "retreat": 2,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "더블드로",
+          "cost": [
+            "colorless"
+          ],
+          "dmg": 0,
+          "desc": "자신의 덱을 2장 뽑는다.",
+          "effect": "draw_cards",
+          "effectParams": {
+            "count": 2
+          }
+        },
+        {
+          "name": "바늘미사일",
+          "cost": [
+            "colorless",
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 30,
+          "desc": "동전을 4번 던져서 앞면이 나온 수 × 30데미지를 준다.",
+          "effect": "coin_bonus",
+          "effectParams": {
+            "flips": 4,
+            "bonus": 30,
+            "mode": "multiply"
+          }
+        }
+      ]
+    },
+    "tcg_SV5K_009": {
+      "id": "tcg_SV5K_009",
+      "name": "앤티골",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "fire",
+      "dexId": 631,
+      "hp": 110,
+      "weakness": "water",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV5K",
+      "attacks": [
+        {
+          "name": "불씨",
+          "cost": [
+            "fire"
+          ],
+          "dmg": 20,
+          "desc": ""
+        },
+        {
+          "name": "핥아 태우는 파이어",
+          "cost": [
+            "fire",
+            "fire",
+            "colorless"
+          ],
+          "dmg": 130,
+          "desc": ""
+        }
+      ]
+    },
+    "tcg_SV4K_016": {
+      "id": "tcg_SV4K_016",
+      "name": "위유이",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "fire",
+      "dexId": 1004,
+      "hp": 110,
+      "weakness": "water",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "시기의겁화",
+          "cost": [
+            "fire",
+            "fire"
+          ],
+          "dmg": 50,
+          "desc": "상대의 이전 차례에 기술의 데미지로 자신의 포켓몬이 기절했다면 90데미지를 추가한다."
+        }
+      ]
+    },
+    "tcg_SV5K_018": {
+      "id": "tcg_SV5K_018",
+      "name": "케르디오",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "water",
+      "dexId": 647,
+      "hp": 110,
+      "weakness": "lightning",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV5K",
+      "attacks": [
+        {
+          "name": "퀵드로",
+          "cost": [
+            "water"
+          ],
+          "dmg": 20,
+          "desc": "자신의 덱을 2장 뽑는다.",
+          "effect": "draw_cards",
+          "effectParams": {
+            "count": 2
+          }
+        },
+        {
+          "name": "아쿠아 블레이드",
+          "cost": [
+            "water",
+            "water",
+            "colorless"
+          ],
+          "dmg": 110,
+          "desc": ""
+        }
+      ]
+    },
+    "tcg_SV4K_027": {
+      "id": "tcg_SV4K_027",
+      "name": "라티오스",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "psychic",
+      "dexId": 381,
+      "hp": 110,
+      "weakness": "darkness",
+      "resistance": "fighting",
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "활공",
+          "cost": [
+            "colorless"
+          ],
+          "dmg": 20,
+          "desc": ""
+        },
+        {
+          "name": "러스터퍼지",
+          "cost": [
+            "psychic",
+            "psychic",
+            "colorless"
+          ],
+          "dmg": 180,
+          "desc": ""
+        }
+      ]
+    },
+    "tcg_SV4M_020": {
+      "id": "tcg_SV4M_020",
+      "name": "무쇠보따리",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "water",
+      "dexId": 991,
+      "hp": 100,
+      "weakness": "lightning",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4M",
+      "attacks": [
+        {
+          "name": "냉각제트",
+          "cost": [
+            "water",
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 80,
+          "desc": "상대의 다음 차례에 이 기술을 받은 진화 포켓몬은 기술을 사용할 수 없다."
+        }
+      ]
+    },
+    "tcg_SV5K_077": {
+      "id": "tcg_SV5K_077",
+      "name": "시라칸",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "fighting",
+      "dexId": 369,
+      "hp": 100,
+      "weakness": "grass",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV5K",
+      "attacks": [
+        {
+          "name": "지느러미 커터",
+          "cost": [
+            "fighting",
+            "colorless"
+          ],
+          "dmg": 30,
+          "desc": ""
+        }
+      ]
+    },
+    "tcg_SV4M_025": {
+      "id": "tcg_SV4M_025",
+      "name": "춤추새",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "lightning",
+      "dexId": 741,
+      "hp": 90,
+      "weakness": "fighting",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4M",
+      "attacks": [
+        {
+          "name": "쇼크웨이브",
+          "cost": [
+            "lightning",
+            "colorless"
+          ],
+          "dmg": 50,
+          "desc": "동전을 1번 던져서 앞면이 나오면 상대의 배틀 포켓몬을 마비로 만든다.",
+          "effect": "status_apply",
+          "effectParams": {
+            "status": "paralyzed",
+            "coin": true
+          }
+        }
+      ]
+    },
+    "tcg_SV4K_032": {
+      "id": "tcg_SV4K_032",
+      "name": "우렁찬꼬리",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "psychic",
+      "dexId": 985,
+      "hp": 90,
+      "weakness": "darkness",
+      "resistance": "fighting",
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "뺨치기",
+          "cost": [
+            "psychic"
+          ],
+          "dmg": 30,
+          "desc": ""
+        }
+      ]
+    },
+    "tcg_SV5K_076": {
+      "id": "tcg_SV5K_076",
+      "name": "날개치는머리",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "psychic",
+      "dexId": 987,
+      "hp": 90,
+      "weakness": "metal",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV5K",
+      "attacks": [
+        {
+          "name": "재앙날리기",
+          "cost": [
+            "colorless",
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 90,
+          "desc": "데미지 카운터 2개를 상대의 벤치 포켓몬에게 원하는 대로 올린다.",
+          "effect": "snipe_bench",
+          "effectParams": {
+            "dmg": 20,
+            "all": false
+          }
+        }
+      ]
+    },
+    "tcg_SV5K_003": {
+      "id": "tcg_SV5K_003",
+      "name": "모부기",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "grass",
+      "dexId": 387,
+      "hp": 80,
+      "weakness": "fire",
+      "resistance": null,
+      "retreat": 3,
+      "isEx": false,
+      "set": "SV5K",
+      "attacks": [
+        {
+          "name": "나뭇잎",
+          "cost": [
+            "grass",
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 30,
+          "desc": ""
+        }
+      ]
+    },
+    "tcg_SV5K_010": {
+      "id": "tcg_SV5K_010",
+      "name": "태우지네",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "fire",
+      "dexId": 850,
+      "hp": 80,
+      "weakness": "water",
+      "resistance": null,
+      "retreat": 2,
+      "isEx": false,
+      "set": "SV5K",
+      "attacks": [
+        {
+          "name": "히트다이브",
+          "cost": [
+            "fire"
+          ],
+          "dmg": 30,
+          "desc": "이 포켓몬에게도 10데미지를 준다."
+        }
+      ]
+    },
+    "tcg_SV4K_011": {
+      "id": "tcg_SV4K_011",
+      "name": "둔타",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "fire",
+      "dexId": 322,
+      "hp": 80,
+      "weakness": "water",
+      "resistance": null,
+      "retreat": 3,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "그을리기",
+          "cost": [
+            "fire"
+          ],
+          "dmg": 0,
+          "desc": "상대의 배틀 포켓몬을 화상으로 만든다.",
+          "effect": "status_apply",
+          "effectParams": {
+            "status": "burn",
+            "coin": false
+          }
+        },
+        {
+          "name": "히트블라스트",
+          "cost": [
+            "fire",
+            "fire",
+            "colorless"
+          ],
+          "dmg": 60,
+          "desc": ""
+        }
+      ]
+    },
+    "tcg_SV4K_058": {
+      "id": "tcg_SV4K_058",
+      "name": "얼루기",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "colorless",
+      "dexId": 327,
+      "hp": 80,
+      "weakness": "fighting",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "흔들흔들스텝",
+          "cost": [
+            "colorless",
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 100,
+          "desc": "이 포켓몬을 혼란으로 만든다.",
+          "effect": "status_apply",
+          "effectParams": {
+            "status": "confused",
+            "coin": false
+          }
+        }
+      ]
+    },
+    "tcg_SV5K_074": {
+      "id": "tcg_SV5K_074",
+      "name": "동미러",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "psychic",
+      "dexId": 436,
+      "hp": 80,
+      "weakness": "darkness",
+      "resistance": "fighting",
+      "retreat": 3,
+      "isEx": false,
+      "set": "SV5K",
+      "attacks": [
+        {
+          "name": "미러어택",
+          "cost": [
+            "psychic"
+          ],
+          "dmg": 10,
+          "desc": "상대의 배틀 포켓몬이 (초) 포켓몬이라면 30데미지를 추가한다."
+        }
+      ]
+    },
+    "tcg_SV4K_001": {
+      "id": "tcg_SV4K_001",
+      "name": "야나프",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "grass",
+      "dexId": 511,
+      "hp": 70,
+      "weakness": "fire",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "씨뿌리기",
+          "cost": [
+            "grass",
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 30,
+          "desc": "이 포켓몬의 HP를 「10」회복한다.",
+          "effect": "heal_self",
+          "effectParams": {
+            "amount": 10
+          }
+        }
+      ]
+    },
+    "tcg_SV4M_010": {
+      "id": "tcg_SV4M_010",
+      "name": "바오프",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "fire",
+      "dexId": 513,
+      "hp": 70,
+      "weakness": "water",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4M",
+      "attacks": [
+        {
+          "name": "태워그을리기",
+          "cost": [
+            "fire",
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 20,
+          "desc": "상대의 배틀 포켓몬을 화상으로 만든다.",
+          "effect": "status_apply",
+          "effectParams": {
+            "status": "burn",
+            "coin": false
+          }
+        }
+      ]
+    },
+    "tcg_SV5K_013": {
+      "id": "tcg_SV5K_013",
+      "name": "리아코",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "water",
+      "dexId": 158,
+      "hp": 70,
+      "weakness": "lightning",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV5K",
+      "attacks": [
+        {
+          "name": "물고늘어지기",
+          "cost": [
+            "water"
+          ],
+          "dmg": 10,
+          "desc": "상대의 다음 차례에 이 기술을 받은 포켓몬은 후퇴할 수 없다."
+        }
+      ]
+    },
+    "tcg_SV4M_015": {
+      "id": "tcg_SV4M_015",
+      "name": "앗차프",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "water",
+      "dexId": 515,
+      "hp": 70,
+      "weakness": "lightning",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4M",
+      "attacks": [
+        {
+          "name": "물의파동",
+          "cost": [
+            "water",
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 30,
+          "desc": "상대의 배틀 포켓몬을 잠듦으로 만든다.",
+          "effect": "status_apply",
+          "effectParams": {
+            "status": "asleep",
+            "coin": false
+          }
+        }
+      ]
+    },
+    "tcg_SV4M_026": {
+      "id": "tcg_SV4M_026",
+      "name": "일레즌",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "lightning",
+      "dexId": 848,
+      "hp": 70,
+      "weakness": "fighting",
+      "resistance": null,
+      "retreat": 2,
+      "isEx": false,
+      "set": "SV4M",
+      "attacks": [
+        {
+          "name": "변덕 태클",
+          "cost": [
+            "lightning",
+            "lightning"
+          ],
+          "dmg": 60,
+          "desc": "동전을 1번 던져서 뒷면이 나오면 이 기술은 실패한다."
+        }
+      ]
+    },
+    "tcg_SV4M_028": {
+      "id": "tcg_SV4M_028",
+      "name": "치렁",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "psychic",
+      "dexId": 358,
+      "hp": 70,
+      "weakness": "darkness",
+      "resistance": "fighting",
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4M",
+      "attacks": [
+        {
+          "name": "잠듦유인",
+          "cost": [
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 0,
+          "desc": "상대의 벤치 포켓몬을 1마리 선택해서 배틀 포켓몬과 교체한다. 그 뒤, 새로 나온 포켓몬을 잠듦으로 만든다.",
+          "effect": "status_apply",
+          "effectParams": {
+            "status": "asleep",
+            "coin": false
+          }
+        }
+      ]
+    },
+    "tcg_SV4K_035": {
+      "id": "tcg_SV4K_035",
+      "name": "때때무노",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "fighting",
+      "dexId": 852,
+      "hp": 70,
+      "weakness": "psychic",
+      "resistance": null,
+      "retreat": 2,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "페인트",
+          "cost": [
+            "fighting"
+          ],
+          "dmg": 20,
+          "desc": "이 기술의 데미지는 저항력 계산을 하지 않는다."
+        }
+      ]
+    },
+    "tcg_SV4M_035": {
+      "id": "tcg_SV4M_035",
+      "name": "어리짱",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "psychic",
+      "dexId": 957,
+      "hp": 70,
+      "weakness": "metal",
+      "resistance": null,
+      "retreat": 2,
+      "isEx": false,
+      "set": "SV4M",
+      "attacks": [
+        {
+          "name": "저력",
+          "cost": [
+            "psychic"
+          ],
+          "dmg": 40,
+          "desc": "자신의 다음 차례에 이 포켓몬은 기술을 사용할 수 없다."
+        }
+      ]
+    },
+    "tcg_SV4K_038": {
+      "id": "tcg_SV4K_038",
+      "name": "베베솔트",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "fighting",
+      "dexId": 932,
+      "hp": 70,
+      "weakness": "grass",
+      "resistance": null,
+      "retreat": 3,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "몰아붙이기",
+          "cost": [
+            "fighting"
+          ],
+          "dmg": 10,
+          "desc": "상대의 다음 차례에 이 기술을 받은 포켓몬은 후퇴할 수 없다."
+        }
+      ]
+    },
+    "tcg_SV4M_042": {
+      "id": "tcg_SV4M_042",
+      "name": "아이앤트",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "metal",
+      "dexId": 632,
+      "hp": 70,
+      "weakness": "fire",
+      "resistance": "grass",
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4M",
+      "attacks": [
+        {
+          "name": "모여드는분노",
+          "cost": [
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 20,
+          "desc": "자신의 필드의 「아이앤트」 전원에게 올려져 있는 데미지 카운터의 수 × 20데미지를 준다."
+        },
+        {
+          "name": "하드시저",
+          "cost": [
+            "metal",
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 80,
+          "desc": "상대의 다음 차례에 이 포켓몬이 받는 기술의 데미지는 「-20」이 된다."
+        }
+      ]
+    },
+    "tcg_SV4M_047": {
+      "id": "tcg_SV4M_047",
+      "name": "싸리용",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "dragon",
+      "dexId": 978,
+      "hp": 70,
+      "weakness": null,
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4M",
+      "attacks": [
+        {
+          "name": "물대포",
+          "cost": [
+            "water"
+          ],
+          "dmg": 20,
+          "desc": ""
+        }
+      ]
+    },
+    "tcg_SV4K_049": {
+      "id": "tcg_SV4K_049",
+      "name": "깨봉이",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "darkness",
+      "dexId": 568,
+      "hp": 70,
+      "weakness": "fighting",
+      "resistance": null,
+      "retreat": 2,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "가스로감싸기",
+          "cost": [
+            "darkness"
+          ],
+          "dmg": 10,
+          "desc": ""
+        },
+        {
+          "name": "베놈히트",
+          "cost": [
+            "darkness",
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 30,
+          "desc": ""
+        }
+      ]
+    },
+    "tcg_SV4K_051": {
+      "id": "tcg_SV4K_051",
+      "name": "모르페코",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "darkness",
+      "dexId": 877,
+      "hp": 70,
+      "weakness": "grass",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "에너지차륜",
+          "cost": [
+            "darkness",
+            "darkness"
+          ],
+          "dmg": 70,
+          "desc": "이 포켓몬에게 붙어 있는 (악) 에너지를 2개 선택해서 벤치 포켓몬 1마리에게 붙인다."
+        }
+      ]
+    },
+    "tcg_SV4K_055": {
+      "id": "tcg_SV4K_055",
+      "name": "소곤룡",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "colorless",
+      "dexId": 293,
+      "hp": 70,
+      "weakness": "fighting",
+      "resistance": null,
+      "retreat": 2,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "들이밀치기",
+          "cost": [
+            "colorless"
+          ],
+          "dmg": 10,
+          "desc": "상대의 배틀 포켓몬을 벤치 포켓몬과 교체한다. (배틀필드로 내보낼 포켓몬은 상대가 선택한다.)"
+        }
+      ]
+    },
+    "tcg_SV5K_081": {
+      "id": "tcg_SV5K_081",
+      "name": "페라페",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "colorless",
+      "dexId": 441,
+      "hp": 70,
+      "weakness": "lightning",
+      "resistance": "fighting",
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV5K",
+      "attacks": [
+        {
+          "name": "바람일으키기",
+          "cost": [
+            "colorless"
+          ],
+          "dmg": 20,
+          "desc": ""
+        }
+      ]
+    },
+    "tcg_SV5K_082": {
+      "id": "tcg_SV5K_082",
+      "name": "치라미",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "colorless",
+      "dexId": 572,
+      "hp": 70,
+      "weakness": "fighting",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV5K",
+      "attacks": [
+        {
+          "name": "때리기",
+          "cost": [
+            "colorless"
+          ],
+          "dmg": 10,
+          "desc": ""
+        }
+      ]
+    },
+    "tcg_SV5K_001": {
+      "id": "tcg_SV5K_001",
+      "name": "로젤리아",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "grass",
+      "dexId": 315,
+      "hp": 60,
+      "weakness": "fire",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV5K",
+      "attacks": [
+        {
+          "name": "리프스텝",
+          "cost": [
+            "colorless"
+          ],
+          "dmg": 10,
+          "desc": ""
+        }
+      ]
+    },
+    "tcg_SV4K_004": {
+      "id": "tcg_SV4K_004",
+      "name": "돌살이",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "grass",
+      "dexId": 557,
+      "hp": 60,
+      "weakness": "fire",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "때리기",
+          "cost": [
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 20,
+          "desc": ""
+        }
+      ]
+    },
+    "tcg_SV4K_006": {
+      "id": "tcg_SV4K_006",
+      "name": "달콤아",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "grass",
+      "dexId": 761,
+      "hp": 60,
+      "weakness": "fire",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "퀵어택",
+          "cost": [
+            "grass"
+          ],
+          "dmg": 10,
+          "desc": "동전을 1번 던져서 앞면이 나오면 20데미지를 추가한다.",
+          "effect": "coin_bonus",
+          "effectParams": {
+            "flips": 1,
+            "bonus": 20,
+            "mode": "add"
+          }
+        }
+      ]
+    },
+    "tcg_SV4M_023": {
+      "id": "tcg_SV4M_023",
+      "name": "줄뮤마",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "lightning",
+      "dexId": 522,
+      "hp": 60,
+      "weakness": "fighting",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4M",
+      "attacks": [
+        {
+          "name": "뒤로 차기",
+          "cost": [
+            "lightning"
+          ],
+          "dmg": 10,
+          "desc": ""
+        },
+        {
+          "name": "와일드볼트",
+          "cost": [
+            "lightning",
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 50,
+          "desc": ""
+        }
+      ]
+    },
+    "tcg_SV4K_028": {
+      "id": "tcg_SV4K_028",
+      "name": "또르박쥐",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "psychic",
+      "dexId": 527,
+      "hp": 60,
+      "weakness": "lightning",
+      "resistance": "fighting",
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "돌격",
+          "cost": [
+            "psychic"
+          ],
+          "dmg": 30,
+          "desc": "이 포켓몬에게도 10데미지를 준다."
+        }
+      ]
+    },
+    "tcg_SV4K_033": {
+      "id": "tcg_SV4K_033",
+      "name": "비조푸",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "fighting",
+      "dexId": 619,
+      "hp": 60,
+      "weakness": "psychic",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "안다리걸기",
+          "cost": [
+            "fighting"
+          ],
+          "dmg": 10,
+          "desc": ""
+        },
+        {
+          "name": "정권찌르기",
+          "cost": [
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 20,
+          "desc": ""
+        }
+      ]
+    },
+    "tcg_SV4M_043": {
+      "id": "tcg_SV4M_043",
+      "name": "단칼빙",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "metal",
+      "dexId": 679,
+      "hp": 60,
+      "weakness": "fire",
+      "resistance": "grass",
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4M",
+      "attacks": [
+        {
+          "name": "돌격",
+          "cost": [
+            "metal"
+          ],
+          "dmg": 30,
+          "desc": "이 포켓몬에게도 10데미지를 준다."
+        }
+      ]
+    },
+    "tcg_SV4M_048": {
+      "id": "tcg_SV4M_048",
+      "name": "폴리곤",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "colorless",
+      "dexId": 137,
+      "hp": 60,
+      "weakness": "fighting",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4M",
+      "attacks": [
+        {
+          "name": "데이터 튕겨내기",
+          "cost": [
+            "colorless"
+          ],
+          "dmg": 10,
+          "desc": "동전을 1번 던져서 앞면이 나오면 상대의 배틀 포켓몬에게 붙어 있는 에너지를 1개 선택해서 상대의 벤치 포켓몬에게 붙인다."
+        }
+      ]
+    },
+    "tcg_SV4K_047": {
+      "id": "tcg_SV4K_047",
+      "name": "쌔비냥",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "darkness",
+      "dexId": 509,
+      "hp": 60,
+      "weakness": "grass",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "밟기",
+          "cost": [
+            "darkness"
+          ],
+          "dmg": 10,
+          "desc": ""
+        },
+        {
+          "name": "고양이킥",
+          "cost": [
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 30,
+          "desc": ""
+        }
+      ]
+    },
+    "tcg_SV5K_080": {
+      "id": "tcg_SV5K_080",
+      "name": "고오스",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "darkness",
+      "dexId": 92,
+      "hp": 60,
+      "weakness": "fighting",
+      "resistance": null,
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV5K",
+      "attacks": [
+        {
+          "name": "가스로감싸기",
+          "cost": [
+            "darkness",
+            "darkness"
+          ],
+          "dmg": 30,
+          "desc": ""
+        }
+      ]
+    },
+    "tcg_SV4K_044": {
+      "id": "tcg_SV4K_044",
+      "name": "주뱃",
+      "category": "pokemon",
+      "stage": 0,
+      "type": "darkness",
+      "dexId": 41,
+      "hp": 50,
+      "weakness": "lightning",
+      "resistance": "fighting",
+      "retreat": 1,
+      "isEx": false,
+      "set": "SV4K",
+      "attacks": [
+        {
+          "name": "초음파",
+          "cost": [
+            "darkness"
+          ],
+          "dmg": 0,
+          "desc": "동전을 1번 던져서 앞면이 나오면 상대의 배틀 포켓몬을 혼란으로 만든다.",
+          "effect": "status_apply",
+          "effectParams": {
+            "status": "confused",
+            "coin": true
+          }
+        },
+        {
+          "name": "날카로운날개",
+          "cost": [
+            "colorless",
+            "colorless"
+          ],
+          "dmg": 20,
+          "desc": ""
+        }
+      ]
+    }
+  }
+}
