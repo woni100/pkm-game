@@ -146,6 +146,23 @@
       100% { transform: rotateY(1440deg) scale(1); }
     }
 
+    /* Phase 2: Binder Silhouette & Booster Pack Reveal */
+    .card-silhouette {
+      filter: grayscale(100%) brightness(0.32) contrast(1.25);
+      opacity: 0.72;
+    }
+    .pack-reveal-pop {
+      animation: packRevealPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes packRevealPop {
+      0% { transform: scale(0.65) rotateY(90deg); opacity: 0.2; }
+      65% { transform: scale(1.08) rotateY(-8deg); opacity: 1; }
+      100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+    }
+    .pack-ex-glow {
+      box-shadow: 0 0 0 3px #facc15, 0 0 28px rgba(244, 114, 182, 0.95), 0 0 42px rgba(250, 204, 21, 0.7);
+    }
+
     /* Custom Scrollbar */
     ::-webkit-scrollbar { height: 6px; width: 6px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
@@ -164,10 +181,15 @@
       </div>
     </div>
     <div class="flex items-center gap-1.5 sm:gap-2">
-      <button onclick="SFX.toggle()" class="sound-toggle-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold flex items-center gap-1 transition active:scale-95">
+      <button id="headerProfileBtn" onclick="SFX.click(); openProfileModal()" class="px-2.5 py-1.5 rounded-xl bg-indigo-900/80 hover:bg-indigo-800 border border-indigo-400/50 text-xs sm:text-sm font-black flex items-center gap-1.5 transition active:scale-95">
+        <span id="headerProfileAvatar">👦</span>
+        <span id="headerProfileName" class="text-white max-w-[64px] truncate">첫째</span>
+        <span class="px-1.5 py-0.5 rounded-lg bg-yellow-400/20 text-yellow-300 text-[11px]">🪙 <span id="headerCoinCount">200</span></span>
+      </button>
+      <button onclick="SFX.toggle()" class="sound-toggle-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold flex items-center gap-1 transition active:scale-95">
         <span class="sound-toggle-label">🔊 효과음 ON</span>
       </button>
-      <button onclick="SFX.click(); openRulesModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold transition active:scale-95">
+      <button onclick="SFX.click(); openRulesModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold transition active:scale-95">
         📖 규칙
       </button>
       <button id="btnHome" onclick="SFX.click(); goHomeConfirm()" class="hidden px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold transition active:scale-95">
@@ -185,12 +207,18 @@
         <h2 class="text-2xl sm:text-3xl font-black text-white mb-1">우리 집 포켓몬 카드 배틀!</h2>
         <p class="text-sm text-slate-300">5가지 샘플 덱으로 바로 시작하거나, 나만의 60장 덱을 꾸며 CPU 또는 가족과 대전해 보세요.</p>
       </div>
-      <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto shrink-0">
-        <button onclick="testSoundEffects()" class="px-4 py-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-yellow-400/50 text-yellow-300 font-black text-sm shadow transition transform active:scale-95 flex items-center justify-center gap-1.5">
-          🔊 소리 테스트
+      <div class="flex flex-wrap gap-2 w-full sm:w-auto shrink-0 justify-end">
+        <button onclick="SFX.click(); openBoosterModal()" class="px-4 py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white font-black text-sm shadow-lg transition transform active:scale-95 flex items-center justify-center gap-1.5">
+          🎁 부스터 팩
         </button>
-        <button onclick="SFX.click(); openDeckEditor()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm sm:text-base shadow-lg transition transform active:scale-95 flex items-center justify-center gap-2">
-          🛠️ 덱 편집기 (60장)
+        <button onclick="SFX.click(); openBinderView()" class="px-4 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-black text-sm shadow-lg transition transform active:scale-95 flex items-center justify-center gap-1.5">
+          📚 카드 도감
+        </button>
+        <button onclick="SFX.click(); openDeckEditor()" class="px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm shadow-lg transition transform active:scale-95 flex items-center justify-center gap-1.5">
+          🛠️ 덱 편집기
+        </button>
+        <button onclick="testSoundEffects()" class="px-3 py-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-yellow-400/50 text-yellow-300 font-black text-sm shadow transition transform active:scale-95 flex items-center justify-center">
+          🔊
         </button>
       </div>
     </section>
@@ -418,6 +446,10 @@
         <select id="editorDeckSelect" onchange="SFX.click(); loadDeckIntoEditor(this.value)" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-600 text-sm font-bold text-white"></select>
         <input id="editorDeckName" type="text" placeholder="덱 이름 입력" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-600 text-sm font-bold text-yellow-300" />
         <button onclick="SFX.click(); createBlankDeck()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold">+ 새 빈 덱</button>
+        <div class="flex items-center rounded-xl bg-slate-900 border border-slate-600 p-0.5">
+          <button id="editorModeCollectionBtn" onclick="SFX.click(); setEditorBuildMode('collection')" class="px-2.5 py-1.5 rounded-lg text-xs font-black bg-emerald-600 text-white">🎒 수집 모드</button>
+          <button id="editorModeFreeBtn" onclick="SFX.click(); setEditorBuildMode('free')" class="px-2.5 py-1.5 rounded-lg text-xs font-black text-slate-300">🌈 자유 모드</button>
+        </div>
       </div>
       <div id="deckValidationBadge" class="px-3 py-2 rounded-xl text-xs font-black bg-emerald-950 text-emerald-300 border border-emerald-500/40">
         ✅ 60 / 60장 (공식 룰 통과)
@@ -455,6 +487,54 @@
         <div id="editorDeckList" class="flex flex-col gap-1.5 max-h-[560px] overflow-y-auto pr-1"></div>
       </div>
     </div>
+  </main>
+
+  <!-- ==================== VIEW 4: CARD BINDER (DOGAM) ==================== -->
+  <main id="viewBinder" class="hidden flex-1 max-w-6xl w-full mx-auto p-3 sm:p-5 flex flex-col gap-4">
+    <div class="bg-gradient-to-r from-sky-900 via-indigo-900 to-slate-900 border border-sky-500/40 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-black text-yellow-300">📚 나의 포켓몬 카드 도감 (바인더)</h2>
+        <p class="text-xs text-slate-300 mt-0.5">부스터 팩을 열어 새로운 포켓몬 카드를 모으고 도감을 채워보세요!</p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="SFX.click(); openBoosterModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white font-black text-xs shadow">🎁 부스터 팩 열기</button>
+        <button onclick="SFX.click(); showView('lobby'); renderLobbyDecks()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs">🏠 로비로</button>
+      </div>
+    </div>
+
+    <!-- Collection Progress Bar -->
+    <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 flex flex-col gap-2">
+      <div class="flex items-center justify-between text-xs sm:text-sm font-black">
+        <span id="binderStatsText" class="text-sky-300">수집 현황: 0 / 0종 (0%)</span>
+        <span id="binderExStatsText" class="text-pink-300">✨ ex 카드: 0 / 0종</span>
+      </div>
+      <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
+        <div id="binderProgressBar" class="h-full bg-gradient-to-r from-emerald-400 via-sky-400 to-yellow-400 transition-all duration-500" style="width: 0%"></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 pt-2">
+        <button onclick="SFX.click(); setBinderFilter('all')" class="bd-filter px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white" data-f="all">전체</button>
+        <button onclick="SFX.click(); setBinderFilter('owned')" class="bd-filter px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700 text-slate-300" data-f="owned">보유만</button>
+        <button onclick="SFX.click(); setBinderFilter('missing')" class="bd-filter px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700 text-slate-300" data-f="missing">미보유</button>
+        <button onclick="SFX.click(); setBinderFilter('ex')" class="bd-filter px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700 text-slate-300" data-f="ex">✨ ex</button>
+        <select id="binderTypeSelect" onchange="SFX.click(); renderBinder()" class="ml-auto px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-600 text-xs font-bold text-white">
+          <option value="all">모든 속성</option>
+          <option value="fire">🔥 불꽃</option>
+          <option value="water">💧 물</option>
+          <option value="lightning">⚡ 번개</option>
+          <option value="grass">🌿 풀</option>
+          <option value="psychic">🔮 초</option>
+          <option value="fighting">🥊 격투</option>
+          <option value="darkness">🌙 악</option>
+          <option value="metal">⚙️ 강철</option>
+          <option value="dragon">🐉 드래곤</option>
+          <option value="colorless">⭐ 무색</option>
+          <option value="trainer">🃏 트레이너스</option>
+          <option value="energy">⚡ 에너지</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="binderGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5 pb-6"></div>
   </main>
 
   <!-- ==================== MODALS ==================== -->
@@ -553,7 +633,89 @@ asyncio.run(main())</textarea>
       <div id="gameOverEmoji" class="text-6xl">🏆</div>
       <h2 id="gameOverTitle" class="text-3xl font-black text-yellow-400">승리!</h2>
       <p id="gameOverReason" class="text-sm text-slate-300">프라이즈 6장을 모두 획득했습니다!</p>
-      <button onclick="SFX.click(); returnToLobby()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 font-black text-base shadow-lg">🏠 로비로 돌아가기</button>
+      <div id="gameOverRewardBadge" class="px-4 py-2 rounded-2xl bg-yellow-400/20 border border-yellow-400/60 text-yellow-300 font-black text-sm">
+        🪙 +100 코인 획득!
+      </div>
+      <div class="flex gap-2 w-full">
+        <button onclick="SFX.click(); document.getElementById('gameOverModal').classList.add('hidden'); returnToLobby(); openBoosterModal()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 text-white font-black text-sm shadow-lg">🎁 팩 뽑기</button>
+        <button onclick="SFX.click(); returnToLobby()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 font-black text-sm shadow-lg">🏠 로비로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Selector & Backup Modal -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-indigo-400 rounded-3xl max-w-lg w-full p-5 flex flex-col gap-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-black text-yellow-300">👨‍👩‍👧‍👦 플레이어 프로필 선택</h3>
+        <button id="profileCloseBtn" onclick="SFX.click(); closeProfileModal()" class="text-slate-400 hover:text-white font-bold text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-300">각 프로필마다 코인, 수집한 카드 도감, 커스텀 덱, 전적이 따로 저장됩니다.</p>
+
+      <div id="profileCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+      <!-- Active Profile Customization -->
+      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3.5 flex flex-col gap-2.5">
+        <div class="text-xs font-black text-indigo-300">✏️ 현재 선택된 프로필 꾸미기</div>
+        <div class="flex gap-2">
+          <input id="profileNameInput" type="text" maxlength="10" placeholder="이름 입력" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-600 text-sm font-bold text-white" />
+          <button onclick="saveActiveProfileMeta()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs">저장</button>
+        </div>
+        <div id="avatarPickerRow" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- JSON Backup / Restore -->
+      <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-3 flex flex-col gap-2">
+        <div class="text-xs font-bold text-slate-300">💾 데이터 유실 방지 (전체 프로필 백업/복원)</div>
+        <div class="flex gap-2">
+          <button onclick="SFX.click(); exportProfilesBackup()" class="flex-1 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold">📤 JSON 백업 내보내기</button>
+          <label class="flex-1 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold text-center cursor-pointer">
+            📥 JSON 백업 불러오기
+            <input type="file" accept=".json" onchange="importProfilesBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <button onclick="SFX.click(); closeProfileModal()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-blue-600 hover:from-indigo-400 hover:to-blue-500 text-white font-black text-sm shadow-lg">
+        ✅ 이 프로필로 게임하기!
+      </button>
+    </div>
+  </div>
+
+  <!-- Booster Pack Opening Modal -->
+  <div id="boosterModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeBoosterModal()">
+    <div class="bg-slate-900 border-2 border-pink-400 rounded-3xl max-w-3xl w-full p-5 flex flex-col gap-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <h3 class="text-xl font-black text-pink-300">🎁 스칼렛&바이올렛 부스터 팩 (5장)</h3>
+          <p class="text-xs text-slate-300">마지막 5번째 카드는 레어 / ✨ ex 카드 고확률 슬롯!</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1 rounded-xl bg-yellow-400/20 border border-yellow-400/50 text-yellow-300 font-black text-sm">🪙 <span id="boosterCoinCount">0</span></span>
+          <button onclick="SFX.click(); closeBoosterModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- Sealed Pack / Opened Cards Area -->
+      <div id="boosterStage" class="min-h-[220px] bg-slate-950/70 border border-slate-700 rounded-2xl p-4 flex flex-col items-center justify-center gap-4">
+        <div class="text-6xl animate-bounce">🎴</div>
+        <div class="text-center">
+          <div class="text-base font-black text-white">부스터 팩을 열어 새로운 포켓몬을 만나보세요!</div>
+          <div class="text-xs text-slate-400 mt-1">1팩 = 🪙 100 코인 · 대전에서 이기면 +100, 져도 +40 코인을 받아요!</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 justify-center">
+        <button id="btnBuyPack" onclick="openBoosterPack()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 hover:from-pink-400 hover:to-indigo-400 text-white font-black text-sm sm:text-base shadow-lg transition active:scale-95">
+          ✨ 팩 개봉하기 (🪙 100 코인)
+        </button>
+        <button id="btnRevealAllPack" onclick="revealAllPackCards()" class="hidden px-5 py-3 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-sm shadow-lg">
+          ⚡ 한번에 모두 뒤집기
+        </button>
+        <button onclick="SFX.click(); closeBoosterModal(); openBinderView()" class="px-4 py-3 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm">
+          📚 도감 보러가기
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1002,11 +1164,434 @@ asyncio.run(main())</textarea>
     let reconnectTimer = null;
     let promoteModalOpen = false;
 
-    function loadSavedDecks() {
+    /* =========================================================================
+       4B. LOCAL PROFILE SYSTEM, COLLECTION & JSON BACKUP (PHASE 2)
+       ========================================================================= */
+    const PROFILE_STORAGE_KEY = 'ptcg60_profiles_v1';
+    const AVATAR_CHOICES = ['👦', '👧', '🧒', '🔥', '⚡', '💧', '🌿', '🔮', '🥊', '🐉', '🦊', '🐱'];
+    const PACK_PRICE = 100;
+
+    let profileStore = null;
+
+    function createStarterCollection() {
+      const col = {};
+      Object.values(CARDS).forEach(c => {
+        if (c.category === 'energy' && !c.isDouble) {
+          col[c.id] = 99;
+        } else if (c.category === 'trainer') {
+          col[c.id] = 4;
+        } else if (c.set === 'core' && !c.isEx) {
+          col[c.id] = 4;
+        }
+      });
+      return col;
+    }
+
+    function createDefaultProfile(id, name, avatar) {
+      return {
+        id,
+        name,
+        avatar,
+        coins: 200,
+        collection: createStarterCollection(),
+        customDecks: [],
+        stats: { wins: 0, losses: 0, packsOpened: 0 }
+      };
+    }
+
+    function initProfiles() {
       try {
-        const raw = localStorage.getItem('ptcg60_custom_decks');
-        if (raw) customDecks = JSON.parse(raw) || [];
-      } catch (e) { customDecks = []; }
+        const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+        if (raw) {
+          profileStore = JSON.parse(raw);
+        }
+      } catch (e) {
+        profileStore = null;
+      }
+
+      if (!profileStore || !profileStore.profiles || !profileStore.profiles.p1 || !profileStore.profiles.p2) {
+        profileStore = {
+          version: 1,
+          activeId: 'p1',
+          profiles: {
+            p1: createDefaultProfile('p1', '첫째', '👦'),
+            p2: createDefaultProfile('p2', '둘째', '👧')
+          }
+        };
+        // 기존 커스텀 덱이 있으면 첫째 프로필로 자동 마이그레이션
+        try {
+          const legacyDecks = localStorage.getItem('ptcg60_custom_decks');
+          if (legacyDecks) {
+            const parsed = JSON.parse(legacyDecks);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              profileStore.profiles.p1.customDecks = parsed;
+            }
+          }
+        } catch (e) {}
+        saveProfileStore();
+      } else {
+        // 신규 기본 에너지 등이 추가되었을 때 누락 보정
+        Object.values(profileStore.profiles).forEach(prof => {
+          prof.collection = prof.collection || {};
+          prof.customDecks = prof.customDecks || [];
+          prof.stats = prof.stats || { wins: 0, losses: 0, packsOpened: 0 };
+          Object.values(CARDS).forEach(c => {
+            if (c.category === 'energy' && !c.isDouble && !prof.collection[c.id]) {
+              prof.collection[c.id] = 99;
+            }
+          });
+        });
+      }
+
+      syncActiveProfileToApp();
+    }
+
+    function getActiveProfile() {
+      if (!profileStore) initProfiles();
+      return profileStore.profiles[profileStore.activeId] || profileStore.profiles.p1;
+    }
+
+    function saveProfileStore() {
+      try {
+        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profileStore));
+      } catch (e) {}
+      updateHeaderProfileUI();
+    }
+
+    function syncActiveProfileToApp() {
+      const prof = getActiveProfile();
+      customDecks = prof.customDecks || [];
+      if (!getAllDecks().some(d => d.id === selectedMyDeckId)) {
+        selectedMyDeckId = 'sample_fire';
+      }
+      updateHeaderProfileUI();
+    }
+
+    function updateHeaderProfileUI() {
+      const prof = getActiveProfile();
+      if (!prof) return;
+      const av = document.getElementById('headerProfileAvatar');
+      const nm = document.getElementById('headerProfileName');
+      const cn = document.getElementById('headerCoinCount');
+      const bc = document.getElementById('boosterCoinCount');
+      if (av) av.textContent = prof.avatar || '👦';
+      if (nm) nm.textContent = prof.name || '플레이어';
+      if (cn) cn.textContent = prof.coins || 0;
+      if (bc) bc.textContent = prof.coins || 0;
+    }
+
+    function getOwnedCount(cardId) {
+      const def = CARDS[cardId];
+      if (def && def.category === 'energy' && !def.isDouble) return 99;
+      const prof = getActiveProfile();
+      return (prof.collection && prof.collection[cardId]) ? prof.collection[cardId] : 0;
+    }
+
+    function addCardToCollection(cardId, qty = 1) {
+      const prof = getActiveProfile();
+      const prev = prof.collection[cardId] || 0;
+      prof.collection[cardId] = prev + qty;
+      return prev === 0;
+    }
+
+    function getCollectionSummary(prof) {
+      const allIds = Object.keys(CARDS);
+      const owned = allIds.filter(id => (prof.collection?.[id] || 0) > 0).length;
+      const pct = allIds.length ? Math.round((owned / allIds.length) * 100) : 0;
+      return { owned, total: allIds.length, pct };
+    }
+
+    function selectProfile(id) {
+      if (!profileStore || !profileStore.profiles[id]) return;
+      profileStore.activeId = id;
+      saveProfileStore();
+      syncActiveProfileToApp();
+      renderProfileModal();
+      renderLobbyDecks();
+      try { sessionStorage.setItem('ptcg60_profile_picked', '1'); } catch (e) {}
+    }
+
+    function openProfileModal() {
+      renderProfileModal();
+      document.getElementById('profileModal').classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      try { sessionStorage.setItem('ptcg60_profile_picked', '1'); } catch (e) {}
+      document.getElementById('profileModal').classList.add('hidden');
+      renderLobbyDecks();
+    }
+
+    function renderProfileModal() {
+      const grid = document.getElementById('profileCardsGrid');
+      const active = getActiveProfile();
+      grid.innerHTML = ['p1', 'p2'].map(pid => {
+        const p = profileStore.profiles[pid];
+        const isSel = pid === profileStore.activeId;
+        const sum = getCollectionSummary(p);
+        return `
+          <button onclick="SFX.click(); selectProfile('${pid}')" class="p-4 rounded-2xl border-2 text-left transition flex flex-col gap-2 ${isSel ? 'border-yellow-400 bg-indigo-950/80 ring-2 ring-yellow-300/60' : 'border-slate-700 bg-slate-800/70 hover:border-slate-500'}">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-3xl">${p.avatar}</span>
+                <div>
+                  <div class="font-black text-base text-white">${p.name}</div>
+                  <div class="text-[11px] text-yellow-300 font-bold">🪙 ${p.coins} 코인</div>
+                </div>
+              </div>
+              ${isSel ? '<span class="px-2 py-0.5 rounded-full bg-yellow-400 text-slate-950 text-[10px] font-black">선택됨</span>' : ''}
+            </div>
+            <div class="text-[11px] text-slate-300 flex items-center justify-between border-t border-slate-700/80 pt-2">
+              <span>🏆 ${p.stats.wins}승 ${p.stats.losses}패</span>
+              <span>📚 도감 ${sum.pct}% (${sum.owned}/${sum.total})</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('profileNameInput').value = active.name;
+      const row = document.getElementById('avatarPickerRow');
+      row.innerHTML = AVATAR_CHOICES.map(av => `
+        <button onclick="SFX.click(); setActiveProfileAvatar('${av}')" class="w-9 h-9 rounded-xl text-xl flex items-center justify-center transition ${active.avatar === av ? 'bg-yellow-400 scale-110 shadow' : 'bg-slate-900 hover:bg-slate-700'}">${av}</button>
+      `).join('');
+    }
+
+    function setActiveProfileAvatar(av) {
+      const active = getActiveProfile();
+      active.avatar = av;
+      saveProfileStore();
+      renderProfileModal();
+    }
+
+    function saveActiveProfileMeta() {
+      const active = getActiveProfile();
+      const val = document.getElementById('profileNameInput').value.trim();
+      if (!val) { showToast('이름을 입력해 주세요!', true); return; }
+      active.name = val;
+      saveProfileStore();
+      renderProfileModal();
+      SFX.trainer();
+      showToast(`✅ [${val}] 프로필이 저장되었습니다!`);
+    }
+
+    function exportProfilesBackup() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(profileStore, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute('href', dataStr);
+      a.setAttribute('download', `pokemon_tcg60_backup_${new Date().toISOString().slice(0,10)}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      SFX.trainer();
+      showToast('📤 전체 프로필 백업 파일이 저장되었습니다!');
+    }
+
+    function importProfilesBackup(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !parsed.profiles || !parsed.profiles.p1) {
+            throw new Error('Invalid backup format');
+          }
+          profileStore = parsed;
+          saveProfileStore();
+          syncActiveProfileToApp();
+          renderProfileModal();
+          renderLobbyDecks();
+          SFX.evolve();
+          showToast('📥 프로필 백업을 성공적으로 복원했습니다!');
+        } catch (err) {
+          showToast('올바른 프로필 백업 JSON 파일이 아닙니다.', true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* =========================================================================
+       4C. BOOSTER PACK OPENING & CARD BINDER (PHASE 2)
+       ========================================================================= */
+    let currentPackPulls = [];
+
+    function openBoosterModal() {
+      if (!cardsLoaded) { showToast('카드 데이터를 불러오는 중입니다...', true); return; }
+      updateHeaderProfileUI();
+      document.getElementById('boosterModal').classList.remove('hidden');
+    }
+
+    function closeBoosterModal() {
+      document.getElementById('boosterModal').classList.add('hidden');
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function openBoosterPack() {
+      const prof = getActiveProfile();
+      if ((prof.coins || 0) < PACK_PRICE) {
+        showToast(`코인이 부족합니다! (필요: ${PACK_PRICE} 코인, 대전해서 코인을 모아보세요!)`, true);
+        return;
+      }
+
+      const allCards = Object.values(CARDS);
+      const exPool = allCards.filter(c => c.category === 'pokemon' && c.isEx);
+      const rarePool = allCards.filter(c => c.category === 'pokemon' && !c.isEx && (c.stage >= 1 || c.hp >= 110));
+      const commonPool = allCards.filter(c => c.category === 'pokemon' && !c.isEx && c.stage === 0);
+      const trainerPool = allCards.filter(c => c.category === 'trainer' || (c.category === 'energy' && c.isDouble));
+
+      const pulls = [];
+      for (let i = 0; i < 3; i++) pulls.push(pickRandom(commonPool));
+      pulls.push(Math.random() < 0.45 ? pickRandom(trainerPool) : pickRandom(rarePool));
+      // 5번째 슬롯: ex 35% 고확률 슬롯!
+      pulls.push((Math.random() < 0.35 && exPool.length > 0) ? pickRandom(exPool) : pickRandom(rarePool));
+
+      prof.coins -= PACK_PRICE;
+      prof.stats.packsOpened = (prof.stats.packsOpened || 0) + 1;
+
+      currentPackPulls = pulls.map(c => {
+        const isNew = addCardToCollection(c.id, 1);
+        return { cardId: c.id, isNew, isEx: !!c.isEx, revealed: false };
+      });
+      saveProfileStore();
+
+      SFX.draw();
+      renderBoosterStage();
+      document.getElementById('btnRevealAllPack').classList.remove('hidden');
+    }
+
+    function renderBoosterStage() {
+      const stage = document.getElementById('boosterStage');
+      if (currentPackPulls.length === 0) return;
+
+      stage.innerHTML = `
+        <div class="text-xs font-bold text-yellow-200">카드를 한 장씩 눌러 뒤집어 보세요! ✨</div>
+        <div class="flex flex-wrap justify-center gap-3">
+          ${currentPackPulls.map((p, idx) => {
+            if (!p.revealed) {
+              return `
+                <button onclick="revealPackCard(${idx})" class="w-[108px] sm:w-[118px] h-[146px] sm:h-[158px] card-back flex flex-col items-center justify-center gap-1 hover:scale-105 transition shadow-xl ${idx === 4 ? 'ring-2 ring-pink-400' : ''}">
+                  <span class="text-2xl">${idx === 4 ? '✨' : '🎴'}</span>
+                  <span class="text-[10px] font-black text-yellow-200 bg-black/50 px-2 py-0.5 rounded-full">${idx === 4 ? '레어 슬롯!' : '탭해서 열기'}</span>
+                </button>
+              `;
+            }
+            return `
+              <div onclick="SFX.click(); openCardModal('${p.cardId}')" class="relative pack-reveal-pop rounded-xl ${p.isEx ? 'pack-ex-glow' : ''}">
+                ${p.isNew ? '<span class="absolute -top-2 -left-2 z-20 px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-black shadow">NEW!</span>' : ''}
+                ${p.isEx ? '<span class="absolute -top-2 -right-2 z-20 px-2 py-0.5 rounded-full bg-pink-500 text-white text-[10px] font-black shadow">✨ ex!</span>' : ''}
+                ${renderCardMini(p.cardId)}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const allRevealed = currentPackPulls.every(p => p.revealed);
+      document.getElementById('btnRevealAllPack').classList.toggle('hidden', allRevealed);
+    }
+
+    function revealPackCard(idx) {
+      const p = currentPackPulls[idx];
+      if (!p || p.revealed) return;
+      p.revealed = true;
+      if (p.isEx) {
+        SFX.evolve();
+        showToast(`🎉 대박!! [${CARDS[p.cardId].name}] 카드를 뽑았습니다!`);
+      } else if (p.isNew) {
+        SFX.prize();
+      } else {
+        SFX.place();
+      }
+      renderBoosterStage();
+    }
+
+    function revealAllPackCards() {
+      let hasEx = false;
+      currentPackPulls.forEach(p => {
+        if (!p.revealed) {
+          p.revealed = true;
+          if (p.isEx) hasEx = true;
+        }
+      });
+      if (hasEx) {
+        SFX.evolve();
+        showToast('🎉 축하해요! 반짝이는 ex 카드가 나왔습니다!');
+      } else {
+        SFX.prize();
+      }
+      renderBoosterStage();
+    }
+
+    let binderFilter = 'all';
+
+    function openBinderView() {
+      if (!cardsLoaded) { showToast('카드 데이터를 불러오는 중입니다...', true); return; }
+      showView('binder');
+      renderBinder();
+    }
+
+    function setBinderFilter(f) {
+      binderFilter = f;
+      document.querySelectorAll('.bd-filter').forEach(b => {
+        b.className = b.dataset.f === f
+          ? 'bd-filter px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white'
+          : 'bd-filter px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700 text-slate-300';
+      });
+      renderBinder();
+    }
+
+    function renderBinder() {
+      const prof = getActiveProfile();
+      const allCards = Object.values(CARDS);
+      const sum = getCollectionSummary(prof);
+      const allEx = allCards.filter(c => c.isEx);
+      const ownedEx = allEx.filter(c => getOwnedCount(c.id) > 0).length;
+
+      document.getElementById('binderStatsText').textContent = `수집 현황: ${sum.owned} / ${sum.total}종 (${sum.pct}%)`;
+      document.getElementById('binderExStatsText').textContent = `✨ ex 카드: ${ownedEx} / ${allEx.length}종`;
+      document.getElementById('binderProgressBar').style.width = `${sum.pct}%`;
+
+      const typeSel = document.getElementById('binderTypeSelect')?.value || 'all';
+      const filtered = allCards.filter(c => {
+        const cnt = getOwnedCount(c.id);
+        if (binderFilter === 'owned' && cnt <= 0) return false;
+        if (binderFilter === 'missing' && cnt > 0) return false;
+        if (binderFilter === 'ex' && !c.isEx) return false;
+        if (typeSel !== 'all') {
+          if (typeSel === 'trainer') return c.category === 'trainer';
+          if (typeSel === 'energy') return c.category === 'energy';
+          if (c.category !== 'pokemon' || c.type !== typeSel) return false;
+        }
+        return true;
+      });
+
+      const grid = document.getElementById('binderGrid');
+      grid.innerHTML = filtered.map(c => {
+        const cnt = getOwnedCount(c.id);
+        const owned = cnt > 0;
+        const countLabel = (c.category === 'energy' && !c.isDouble) ? '∞' : `×${cnt}`;
+        if (!owned) {
+          return `
+            <div onclick="SFX.click(); showToast('🔒 아직 모으지 못한 카드입니다! 부스터 팩을 열어보세요!')" class="flex flex-col items-center gap-1 bg-slate-900/60 p-2 rounded-xl border border-slate-800 cursor-pointer relative">
+              <div class="card-silhouette pointer-events-none">${renderCardMini(c.id, { small: true })}</div>
+              <span class="text-[10px] font-black text-slate-500">🔒 ???</span>
+            </div>
+          `;
+        }
+        return `
+          <div onclick="SFX.click(); openCardModal('${c.id}')" class="flex flex-col items-center gap-1 bg-slate-900/80 p-2 rounded-xl border border-slate-700 hover:border-yellow-400 cursor-pointer relative transition">
+            ${renderCardMini(c.id, { small: true })}
+            <span class="text-[10px] font-black text-yellow-300 bg-slate-800 px-2 py-0.5 rounded-full">보유 ${countLabel}</span>
+          </div>
+        `;
+      }).join('') || `<div class="col-span-full text-center text-sm text-slate-400 py-10">조건에 맞는 카드가 없습니다.</div>`;
+    }
+
+    function loadSavedDecks() {
+      syncActiveProfileToApp();
     }
 
     function getAllDecks() {
@@ -1907,9 +2492,24 @@ asyncio.run(main())</textarea>
     function showGameOverModal() {
       if (!G || G.phase !== 'gameover') return;
       const isMe = G.winner === myIdx();
+      const rewardCoins = isMe ? 100 : 40;
+      if (!G._rewardGranted) {
+        G._rewardGranted = true;
+        const prof = getActiveProfile();
+        prof.coins = (prof.coins || 0) + rewardCoins;
+        if (isMe) prof.stats.wins = (prof.stats.wins || 0) + 1;
+        else prof.stats.losses = (prof.stats.losses || 0) + 1;
+        saveProfileStore();
+      }
       document.getElementById('gameOverEmoji').textContent = isMe ? '🏆' : '😢';
       document.getElementById('gameOverTitle').textContent = isMe ? '승리했습니다!' : '아쉽지만 패배...';
       document.getElementById('gameOverReason').textContent = G.winReason;
+      const rewEl = document.getElementById('gameOverRewardBadge');
+      if (rewEl) {
+        rewEl.textContent = isMe
+          ? `🪙 승리 보상 +${rewardCoins} 코인 획득!`
+          : `🪙 참가 격려 보상 +${rewardCoins} 코인 획득!`;
+      }
       document.getElementById('gameOverModal').classList.remove('hidden');
     }
 
@@ -2840,12 +3440,23 @@ asyncio.run(main())</textarea>
     let editorDeck = null;
     let editorFilter = 'all';
     let editorTypeFilter = 'all';
+    let editorBuildMode = 'free';
+
+    function setEditorBuildMode(mode) {
+      editorBuildMode = mode;
+      const colBtn = document.getElementById('editorModeCollectionBtn');
+      const freeBtn = document.getElementById('editorModeFreeBtn');
+      if (colBtn) colBtn.className = mode === 'collection' ? 'px-2.5 py-1.5 rounded-lg text-xs font-black bg-emerald-600 text-white' : 'px-2.5 py-1.5 rounded-lg text-xs font-black text-slate-300';
+      if (freeBtn) freeBtn.className = mode === 'free' ? 'px-2.5 py-1.5 rounded-lg text-xs font-black bg-blue-600 text-white' : 'px-2.5 py-1.5 rounded-lg text-xs font-black text-slate-300';
+      renderEditor();
+    }
 
     function openDeckEditor() {
       if (!cardsLoaded) { showToast('카드 데이터를 불러오는 중입니다...', true); return; }
       const sel = document.getElementById('editorDeckSelect');
       const decks = getAllDecks();
       sel.innerHTML = decks.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+      setEditorBuildMode(editorBuildMode);
       loadDeckIntoEditor(selectedMyDeckId || decks[0].id);
       showView('editor');
     }
@@ -2909,6 +3520,13 @@ asyncio.run(main())</textarea>
       if (total >= 60) { showToast('덱은 최대 60장까지만 넣을 수 있습니다!', true); return; }
       const isBasicEnergy = def.category === 'energy' && !def.isDouble;
       if (!isBasicEnergy && cur >= 4) { showToast('같은 이름 카드는 최대 4장까지 넣을 수 있습니다!', true); return; }
+      if (editorBuildMode === 'collection' && !isBasicEnergy) {
+        const owned = getOwnedCount(cardId);
+        if (cur >= owned) {
+          showToast(`수집 모드: [${def.name}] 보유 수량(${owned}장)을 초과할 수 없습니다!`, true);
+          return;
+        }
+      }
       editorDeck.cards[cardId] = cur + 1;
       if (def.category === 'pokemon' && def.dexId) editorDeck.coverDex = def.dexId;
       SFX.click();
@@ -2938,13 +3556,20 @@ asyncio.run(main())</textarea>
       });
       poolEl.innerHTML = allCards.map(c => {
         const cnt = editorDeck.cards[c.id] || 0;
+        const owned = getOwnedCount(c.id);
+        const isBasicEnergy = c.category === 'energy' && !c.isDouble;
+        const locked = editorBuildMode === 'collection' && !isBasicEnergy && owned === 0;
+        const ownedBadge = editorBuildMode === 'collection'
+          ? `<div class="text-[10px] font-bold ${owned > 0 ? 'text-emerald-300' : 'text-slate-500'}">보유 ${isBasicEnergy ? '∞' : owned + '장'}</div>`
+          : '';
         return `
-          <div class="flex flex-col items-center gap-1 bg-slate-900/70 p-2 rounded-xl border border-slate-700">
-            <div onclick="SFX.click(); openCardModal('${c.id}')">${renderCardMini(c.id, { small: true })}</div>
-            <div class="flex items-center gap-2 mt-1">
+          <div class="flex flex-col items-center gap-1 bg-slate-900/70 p-2 rounded-xl border border-slate-700 ${locked ? 'opacity-50' : ''}">
+            <div onclick="SFX.click(); openCardModal('${c.id}')" class="${locked ? 'card-silhouette' : ''}">${renderCardMini(c.id, { small: true })}</div>
+            ${ownedBadge}
+            <div class="flex items-center gap-2 mt-0.5">
               <button onclick="removeCardFromEditor('${c.id}')" class="w-7 h-7 rounded-lg bg-rose-600 hover:bg-rose-500 font-black text-sm">-</button>
               <span class="text-xs font-black w-5 text-center">${cnt}</span>
-              <button onclick="addCardToEditor('${c.id}')" class="w-7 h-7 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-black text-sm">+</button>
+              <button onclick="addCardToEditor('${c.id}')" class="w-7 h-7 rounded-lg ${locked ? 'bg-slate-700 text-slate-400' : 'bg-emerald-600 hover:bg-emerald-500'} font-black text-sm">+</button>
             </div>
           </div>
         `;
@@ -2983,7 +3608,9 @@ asyncio.run(main())</textarea>
       const idx = customDecks.findIndex(d => d.id === editorDeck.id);
       if (idx >= 0) customDecks[idx] = { ...editorDeck };
       else customDecks.push({ ...editorDeck });
-      localStorage.setItem('ptcg60_custom_decks', JSON.stringify(customDecks));
+      const prof = getActiveProfile();
+      prof.customDecks = customDecks;
+      saveProfileStore();
       selectedMyDeckId = editorDeck.id;
       SFX.evolve();
       showToast(`💾 [${editorDeck.name}] 저장 완료!`);
@@ -3026,6 +3653,7 @@ asyncio.run(main())</textarea>
       document.getElementById('viewLobby').classList.toggle('hidden', v !== 'lobby');
       document.getElementById('viewBattle').classList.toggle('hidden', v !== 'battle');
       document.getElementById('viewEditor').classList.toggle('hidden', v !== 'editor');
+      document.getElementById('viewBinder').classList.toggle('hidden', v !== 'binder');
       document.getElementById('btnHome').classList.toggle('hidden', v === 'lobby');
     }
 
@@ -3055,11 +3683,18 @@ asyncio.run(main())</textarea>
     window.onload = async () => {
       SFX.init();
       await loadCardsDatabase();
-      loadSavedDecks();
+      initProfiles();
       renderLobbyDecks();
       setRuleDifficulty('easy');
       setCpuLevel('easy');
       selectLobbyTab('cpu');
+      try {
+        if (!sessionStorage.getItem('ptcg60_profile_picked')) {
+          openProfileModal();
+        }
+      } catch (e) {
+        openProfileModal();
+      }
     };
   </script>
 </body>
