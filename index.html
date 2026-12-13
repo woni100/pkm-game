@@ -347,11 +347,11 @@
             <button onclick="SFX.click(); createP2PRoom()" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm">방 코드 생성하기</button>
             <div id="p2pHostStatus" class="text-xs text-slate-300 min-h-[2rem] flex items-center justify-center bg-slate-800 rounded-lg p-2">대기 중...</div>
           </div>
-          <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-700 flex flex-col gap-2">
+          <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-700 flex flex-col gap-2 min-w-0">
             <div class="font-bold text-sm text-emerald-300">2) 방 들어가기 (게스트)</div>
-            <div class="flex gap-2">
-              <input id="p2pCodeInput" type="text" maxlength="4" placeholder="4자리 숫자" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-center font-black text-lg tracking-widest text-white" />
-              <button onclick="SFX.click(); joinP2PRoom()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">입장</button>
+            <div class="flex flex-col xs:flex-row sm:flex-row gap-2 w-full min-w-0">
+              <input id="p2pCodeInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="4자리 숫자" class="flex-1 min-w-0 w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-center font-black text-lg tracking-widest text-white" />
+              <button onclick="SFX.click(); joinP2PRoom()" class="shrink-0 whitespace-nowrap px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 font-black text-sm text-white shadow">입장하기</button>
             </div>
             <div id="p2pGuestStatus" class="text-xs text-slate-400">상대방이 만든 4자리 코드를 입력하세요.</div>
           </div>
@@ -369,11 +369,11 @@
           </button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input id="wsUrlInput" type="text" value="ws://192.168.0.10:8765" placeholder="ws://로컬IP:8765" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-sm text-white" />
-          <input id="wsRoomInput" type="text" value="1234" placeholder="방 코드 (예: 1234)" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-sm text-white text-center font-bold" />
-          <div class="flex gap-2">
-            <button onclick="SFX.click(); connectWs('host')" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-xs sm:text-sm">방 만들기</button>
-            <button onclick="SFX.click(); connectWs('guest')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs sm:text-sm">입장하기</button>
+          <input id="wsUrlInput" type="text" value="ws://192.168.0.10:8765" placeholder="ws://로컬IP:8765" class="min-w-0 w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-sm text-white" />
+          <input id="wsRoomInput" type="text" inputmode="numeric" value="1234" placeholder="방 코드 (예: 1234)" class="min-w-0 w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-sm text-white text-center font-bold" />
+          <div class="flex gap-2 min-w-0">
+            <button onclick="SFX.click(); connectWs('host')" class="flex-1 min-w-0 whitespace-nowrap py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-xs sm:text-sm">방 만들기</button>
+            <button onclick="SFX.click(); connectWs('guest')" class="flex-1 min-w-0 whitespace-nowrap py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs sm:text-sm">입장하기</button>
           </div>
         </div>
         <div id="wsStatus" class="text-xs text-slate-400">로컬 서버 주소와 방 코드를 입력하세요.</div>
