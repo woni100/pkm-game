@@ -16,6 +16,7 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
       user-select: none;
     }
     body {
@@ -161,6 +162,64 @@
     }
     .pack-ex-glow {
       box-shadow: 0 0 0 3px #facc15, 0 0 28px rgba(244, 114, 182, 0.95), 0 0 42px rgba(250, 204, 21, 0.7);
+    }
+
+    /* Phase 3: iPad / Mobile Responsive Bench & Hand UX */
+    .bench-strip {
+      display: flex;
+      align-items: center;
+      justify-content: safe center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+      max-width: 100%;
+      padding: 4px 6px;
+    }
+    .bench-strip > * {
+      scroll-snap-align: center;
+      flex-shrink: 0;
+    }
+    .hand-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+      padding: 6px 8px 10px 8px;
+      touch-action: pan-x;
+    }
+    .hand-strip > * {
+      scroll-snap-align: start;
+      flex-shrink: 0;
+    }
+    .zoom-badge-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      z-index: 15;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(250, 204, 21, 0.75);
+      color: #fef08a;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .zoom-badge-btn:active {
+      transform: scale(0.9);
+      background: rgba(250, 204, 21, 0.95);
+      color: #0f172a;
+    }
+    @media (max-width: 640px) {
+      .bench-strip { gap: 5px; }
+      .hand-strip { gap: 6px; }
     }
 
     /* Custom Scrollbar */
@@ -373,9 +432,9 @@
       <div id="oppHandBacks" class="flex justify-center gap-1 overflow-hidden h-5"></div>
 
       <!-- Opponent Bench & Active -->
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-        <div id="oppBench" class="flex items-center justify-center gap-1.5 flex-wrap min-h-[84px]"></div>
-        <div class="flex flex-col items-center relative">
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full">
+        <div id="oppBench" class="bench-strip w-full sm:flex-1 min-h-[104px]"></div>
+        <div class="flex flex-col items-center relative shrink-0">
           <span class="text-[10px] font-bold text-rose-400 mb-0.5">상대 배틀필드</span>
           <div id="oppActive" class="relative min-w-[120px] min-h-[148px] flex items-center justify-center rounded-xl border-2 border-dashed border-rose-500/40 bg-slate-900/40 p-1"></div>
         </div>
@@ -385,14 +444,14 @@
     <!-- Player Area -->
     <section class="bg-slate-800/80 border border-blue-500/40 rounded-2xl p-2 sm:p-3 flex flex-col gap-2">
       <!-- Player Active & Bench -->
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-        <div class="flex flex-col items-center relative">
-          <span class="text-[10px] font-bold text-emerald-400 mb-0.5">내 배틀필드 (탭하여 공격/후퇴)</span>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full">
+        <div class="flex flex-col items-center relative shrink-0">
+          <span class="text-[10px] font-bold text-emerald-400 mb-0.5">내 배틀필드 (탭: 공격/후퇴 · 길게 누르기: 확대)</span>
           <div id="myActive" class="relative min-w-[126px] min-h-[154px] flex items-center justify-center rounded-xl border-2 border-dashed border-emerald-400/50 bg-slate-900/50 p-1"></div>
         </div>
-        <div class="flex flex-col items-center flex-1">
-          <span class="text-[10px] font-bold text-slate-400 mb-0.5">내 벤치 (최대 5마리)</span>
-          <div id="myBench" class="flex items-center justify-center gap-1.5 flex-wrap min-h-[92px]"></div>
+        <div class="flex flex-col items-center w-full sm:flex-1 min-w-0">
+          <span class="text-[10px] font-bold text-slate-400 mb-0.5">내 벤치 (최대 5마리 · 가로 스크롤 지원)</span>
+          <div id="myBench" class="bench-strip w-full min-h-[108px]"></div>
         </div>
       </div>
 
@@ -413,11 +472,11 @@
 
       <!-- Player Hand -->
       <div>
-        <div class="text-[11px] font-bold text-slate-400 mb-1 flex justify-between">
-          <span>내 손패 (<span id="myHandCount">0</span>장) — 카드를 눌러 사용하거나 자세히 보기</span>
+        <div class="text-[11px] font-bold text-slate-400 mb-1 flex justify-between flex-wrap gap-1">
+          <span>내 손패 (<span id="myHandCount">0</span>장) — 탭: 사용 · 🔍/길게 누르기: 크게 보기</span>
           <span id="actionHint" class="text-emerald-300"></span>
         </div>
-        <div id="myHand" class="flex gap-2 overflow-x-auto pb-2 pt-1 px-1 min-h-[146px]"></div>
+        <div id="myHand" class="hand-strip min-h-[164px]"></div>
       </div>
     </section>
   </main>
@@ -544,6 +603,16 @@
       <div id="cardModalContent"></div>
       <div id="cardModalActions" class="flex flex-col gap-2"></div>
       <button onclick="SFX.click(); closeCardModal()" class="w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 font-bold text-sm">닫기</button>
+    </div>
+  </div>
+
+  <!-- Card Large Zoom Modal (Phase 3: Kid-friendly Large Text & Illustration) -->
+  <div id="cardZoomModal" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6" onclick="if(event.target===this) closeCardZoomModal()">
+    <div class="bg-slate-900 border-2 border-yellow-400 rounded-3xl max-w-lg w-full p-4 sm:p-6 flex flex-col gap-4 shadow-2xl max-h-[94vh] overflow-y-auto">
+      <div id="cardZoomContent"></div>
+      <button onclick="SFX.click(); closeCardZoomModal()" class="w-full py-3.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-base shadow-lg">
+        닫기 ✕
+      </button>
     </div>
   </div>
 
@@ -1576,7 +1645,7 @@ asyncio.run(main())</textarea>
         if (!owned) {
           return `
             <div onclick="SFX.click(); showToast('🔒 아직 모으지 못한 카드입니다! 부스터 팩을 열어보세요!')" class="flex flex-col items-center gap-1 bg-slate-900/60 p-2 rounded-xl border border-slate-800 cursor-pointer relative">
-              <div class="card-silhouette pointer-events-none">${renderCardMini(c.id, { small: true })}</div>
+              <div class="card-silhouette pointer-events-none">${renderCardMini(c.id, { small: true, hideZoom: true })}</div>
               <span class="text-[10px] font-black text-slate-500">🔒 ???</span>
             </div>
           `;
@@ -2071,8 +2140,19 @@ asyncio.run(main())</textarea>
         let mulligans = 0;
         while (true) {
           hand = deck.splice(0, 7);
-          const hasBasic = hand.some(c => CARDS[c.cardId].category === 'pokemon' && CARDS[c.cardId].stage === 0);
-          if (hasBasic || mulligans > 10) break;
+          const hasBasic = hand.some(c => CARDS[c.cardId]?.category === 'pokemon' && CARDS[c.cardId]?.stage === 0);
+          if (hasBasic) break;
+          if (mulligans >= 10) {
+            // 안전장치: 10회 멀리건 후에도 기본 포켓몬이 없으면 덱에서 1장을 확실히 교체
+            const bIdx = deck.findIndex(c => CARDS[c.cardId]?.category === 'pokemon' && CARDS[c.cardId]?.stage === 0);
+            if (bIdx !== -1) {
+              const basicCard = deck.splice(bIdx, 1)[0];
+              deck.push(hand.pop());
+              hand.push(basicCard);
+              deck = shuffle(deck);
+            }
+            break;
+          }
           deck = shuffle([...deck, ...hand]);
           mulligans++;
         }
@@ -2107,6 +2187,9 @@ asyncio.run(main())</textarea>
 
       if (p0.mulligans > 0) addLog(`${p0.name} 멀리건 ${p0.mulligans}회 → 상대 +${p0.mulligans}장 드로우`);
       if (p1.mulligans > 0) addLog(`${p1.name} 멀리건 ${p1.mulligans}회 → 상대 +${p1.mulligans}장 드로우`);
+      if (p0.mulligans > 0 || p1.mulligans > 0) {
+        setTimeout(() => showToast(`🔄 멀리건 발생! 기본 포켓몬이 없어 다시 뽑고 상대에게 추가 카드를 지급했습니다.`), 400);
+      }
 
       if (mode === 'cpu') autoSetupCpu();
 
@@ -2905,14 +2988,15 @@ asyncio.run(main())</textarea>
         const top5 = p.deck.splice(0, 5);
         let attached = 0;
         const remain = [];
+        const targetBench = p.bench.find(b => CARDS[b.cardId]?.type === 'lightning') || p.bench[0];
         top5.forEach(c => {
           if (c.cardId === 'energy_lightning' && attached < 2) {
-            p.bench[0].energies.push('lightning');
+            targetBench.energies.push('lightning');
             attached++;
           } else remain.push(c);
         });
         p.deck = shuffle([...p.deck, ...remain]);
-        addLog(`⚡ 일렉트릭 제너레이터! 벤치에 번개 에너지 ${attached}장 부착`);
+        addLog(`⚡ 일렉트릭 제너레이터! ${CARDS[targetBench.cardId].name}에게 번개 에너지 ${attached}장 부착`);
         SFX.energy();
       } else if (def.subType === 'stadium') {
         consume();
@@ -2949,8 +3033,9 @@ asyncio.run(main())</textarea>
         if (payload.oppBenchIdx !== undefined) {
           if (def.id === 'boss_orders') consume();
           const old = opp.active;
+          if (old) old.status = null; // 공식 룰: 벤치로 내려가면 특수상태 해제
           opp.active = opp.bench.splice(payload.oppBenchIdx, 1)[0];
-          opp.bench.push(old);
+          if (old) opp.bench.push(old);
           SFX.retreat();
           addLog(`🕶️ ${def.name}! 상대 ${CARDS[opp.active.cardId].name} 호출!`);
         } else if (isHostLocal) {
@@ -2968,8 +3053,14 @@ asyncio.run(main())</textarea>
         const basics = p.deck.filter(c => CARDS[c.cardId].category === 'pokemon' && CARDS[c.cardId].stage === 0);
         if (basics.length === 0) { if (isHostLocal) showToast('덱에 기본 포켓몬이 없습니다.', true); return; }
         if (isHostLocal) {
-          openPicker('네스트볼: 기본 포켓몬 선택', '벤치로 바로 내보낼 기본 포켓몬을 고르세요.', basics.map(c => ({
-            cardId: c.cardId, sub: `HP ${CARDS[c.cardId].hp}`,
+          // 카드 종류별 중복 제거하여 깔끔하게 표시
+          const uniqueMap = new Map();
+          basics.forEach(c => {
+            if (!uniqueMap.has(c.cardId)) uniqueMap.set(c.cardId, { card: c, count: 1 });
+            else uniqueMap.get(c.cardId).count++;
+          });
+          openPicker('네스트볼: 기본 포켓몬 선택', '벤치로 바로 내보낼 기본 포켓몬을 고르세요.', Array.from(uniqueMap.values()).map(({ card: c, count }) => ({
+            cardId: c.cardId, sub: `HP ${CARDS[c.cardId].hp} · 덱 ${count}장`,
             onClick: () => {
               consume();
               p.deck = shuffle(p.deck.filter(x => x.uid !== c.uid));
@@ -2995,8 +3086,13 @@ asyncio.run(main())</textarea>
           : p.deck.slice(0, 7).filter(c => CARDS[c.cardId].category === 'pokemon');
         if (pool.length === 0) { if (isHostLocal) showToast('찾을 수 있는 포켓몬이 없습니다.', true); return; }
         if (isHostLocal) {
-          openPicker(`${def.name}: 포켓몬 선택`, '패로 가져올 포켓몬을 선택하세요.', pool.map(c => ({
-            cardId: c.cardId, sub: `HP ${CARDS[c.cardId].hp}`,
+          const uniqueMap = new Map();
+          pool.forEach(c => {
+            if (!uniqueMap.has(c.cardId)) uniqueMap.set(c.cardId, { card: c, count: 1 });
+            else uniqueMap.get(c.cardId).count++;
+          });
+          openPicker(`${def.name}: 포켓몬 선택`, '패로 가져올 포켓몬을 선택하세요.', Array.from(uniqueMap.values()).map(({ card: c, count }) => ({
+            cardId: c.cardId, sub: `HP ${CARDS[c.cardId].hp} · ${count}장`,
             onClick: () => {
               consume();
               p.deck = shuffle(p.deck.filter(x => x.uid !== c.uid));
@@ -3018,18 +3114,32 @@ asyncio.run(main())</textarea>
         }
       } else if (def.id === 'rare_candy') {
         if (G.turn <= 2) { if (isHostLocal) showToast('첫 턴에는 이상한사탕을 쓸 수 없습니다.', true); return; }
+        const resolveBaseName = (s2Def) => {
+          if (s2Def.baseName) return s2Def.baseName;
+          const st1 = Object.values(CARDS).find(x => x.category === 'pokemon' && x.stage === 1 && x.name === s2Def.evolvesFrom);
+          return st1 ? st1.evolvesFrom : null;
+        };
         const stage2InHand = p.hand.filter(c => CARDS[c.cardId].category === 'pokemon' && CARDS[c.cardId].stage === 2);
-        const fieldBasics = [p.active, ...p.bench].filter(t => t && CARDS[t.cardId].stage === 0 && t.turnPlaced < G.turn);
+        const fieldBasics = [];
+        if (p.active && CARDS[p.active.cardId].stage === 0 && p.active.turnPlaced < G.turn) {
+          fieldBasics.push({ inst: p.active, zoneLabel: '배틀필드' });
+        }
+        p.bench.forEach((b, idx) => {
+          if (CARDS[b.cardId].stage === 0 && b.turnPlaced < G.turn) {
+            fieldBasics.push({ inst: b, zoneLabel: `벤치 ${idx + 1}` });
+          }
+        });
         const pairs = [];
         stage2InHand.forEach(s2 => {
+          const baseNm = resolveBaseName(CARDS[s2.cardId]);
           fieldBasics.forEach(fb => {
-            if (CARDS[s2.cardId].baseName === CARDS[fb.cardId].name) pairs.push({ s2, fb });
+            if (baseNm && baseNm === CARDS[fb.inst.cardId].name) pairs.push({ s2, fb: fb.inst, zoneLabel: fb.zoneLabel });
           });
         });
-        if (pairs.length === 0) { if (isHostLocal) showToast('이상한사탕으로 진화할 수 있는 조합이 없습니다.', true); return; }
+        if (pairs.length === 0) { if (isHostLocal) showToast('이상한사탕으로 진화할 수 있는 조합이 없습니다 (낸 턴에는 진화 불가).', true); return; }
         if (isHostLocal) {
           openPicker('이상한사탕: 2진화 선택', '바로 진화시킬 포켓몬을 고르세요!', pairs.map(pr => ({
-            cardId: pr.s2.cardId, sub: `${CARDS[pr.fb.cardId].name} → ${CARDS[pr.s2.cardId].name}`,
+            cardId: pr.s2.cardId, sub: `[${pr.zoneLabel}] ${CARDS[pr.fb.cardId].name} → ${CARDS[pr.s2.cardId].name}`,
             onClick: () => {
               consume();
               const s2Def = CARDS[pr.s2.cardId];
@@ -3184,9 +3294,14 @@ asyncio.run(main())</textarea>
         ? `<div class="absolute top-5 right-1 px-1 rounded text-[9px] font-black ${STATUS_META[inst.status].color} shadow">${STATUS_META[inst.status].icon}</div>`
         : '';
 
+      const zoomBtnHtml = opts.hideZoom
+        ? ''
+        : `<button type="button" aria-label="카드 크게 보기" onclick="event.stopPropagation(); SFX.click(); openCardZoomModal('${cardId}')" class="zoom-badge-btn">🔍</button>`;
+
       return `
-        <div class="tcg-card ${bgClass} ${holoClass} ${glowClass} ${sizeClass} shrink-0 p-1.5 flex flex-col justify-between cursor-pointer select-none">
-          <div class="flex items-center justify-between text-[9px] font-black leading-none">
+        <div class="tcg-card ${bgClass} ${holoClass} ${glowClass} ${sizeClass} shrink-0 p-1.5 flex flex-col justify-between cursor-pointer select-none" ${opts.hideZoom ? '' : `data-zoom-card="${cardId}"`}>
+          ${zoomBtnHtml}
+          <div class="flex items-center justify-between text-[9px] font-black leading-none pr-5">
             <span class="px-1 py-0.5 rounded bg-black/35 text-white">${badgeText}</span>
             ${hpVal ? `<span class="px-1 py-0.5 rounded bg-black/45 text-yellow-200">HP ${hpVal}</span>` : ''}
           </div>
@@ -3391,6 +3506,120 @@ asyncio.run(main())</textarea>
     }
 
     function closeCardModal() { document.getElementById('cardModal').classList.add('hidden'); }
+
+    function openCardZoomModal(cardId) {
+      const def = CARDS[cardId];
+      if (!def) return;
+      let html = '';
+
+      if (def.category === 'pokemon') {
+        const tm = TYPE_META[def.type] || TYPE_META.colorless;
+        const imgSrc = def.imageUrl || (def.dexId ? pokeArtUrl(def.dexId) : '');
+        const weakStr = def.weakness && TYPE_META[def.weakness] ? `${TYPE_META[def.weakness].icon} ${TYPE_META[def.weakness].label} ×2` : '없음';
+        const resStr = def.resistance && TYPE_META[def.resistance] ? `${TYPE_META[def.resistance].icon} ${TYPE_META[def.resistance].label} -30` : '없음';
+        const stageLabel = def.stage === 0 ? '기본 포켓몬' : `${def.stage}진화 (${def.evolvesFrom}에서 진화)`;
+
+        html = `
+          <div class="rounded-3xl p-5 ${tm.bg} ${def.isEx ? 'ex-holo' : ''} text-white shadow-inner">
+            <div class="flex items-center justify-between text-sm font-black mb-3">
+              <span class="px-3 py-1 rounded-full bg-black/45">${stageLabel}</span>
+              <span class="px-3 py-1 rounded-full bg-black/55 text-yellow-200 text-base">HP ${def.hp} ${tm.icon}</span>
+            </div>
+            <div class="flex flex-col items-center text-center gap-2 my-3">
+              ${imgSrc ? `<img src="${imgSrc}" onerror="this.style.display='none'" class="w-36 h-36 sm:w-44 sm:h-44 object-contain drop-shadow-2xl" alt="${def.name}" />` : `<div class="text-7xl">${tm.icon}</div>`}
+              <div class="text-2xl sm:text-3xl font-black drop-shadow">${def.name}</div>
+              ${def.isEx ? `<div class="inline-block text-xs px-3 py-1 rounded-full bg-pink-500 text-white font-black shadow">✨ ex 규칙: 기절하면 상대가 프라이즈 2장을 가져갑니다</div>` : ''}
+            </div>
+            <div class="space-y-2.5 mt-4">
+              ${def.attacks.map(a => {
+                const effTag = a.effect || (a.status ? 'status_apply' : null);
+                const effBadge = effTag && EFFECT_BADGE_META[effTag]
+                  ? `<span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full border text-xs font-black ${EFFECT_BADGE_META[effTag].cls}">${EFFECT_BADGE_META[effTag].label}</span>`
+                  : '';
+                return `
+                  <div class="bg-black/45 rounded-2xl p-3.5">
+                    <div class="flex items-center justify-between font-black text-base sm:text-lg">
+                      <span>${a.cost.map(c => TYPE_META[c]?.icon || '⭐').join(' ')} ${a.name}</span>
+                      <span class="text-yellow-300 text-xl">${a.dmg}</span>
+                    </div>
+                    ${effBadge}
+                    ${a.desc ? `<div class="text-sm text-slate-100 mt-1.5 leading-relaxed font-medium">${a.desc}</div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs sm:text-sm bg-black/40 rounded-2xl p-3 mt-4 font-black">
+              <div><div class="text-[11px] text-slate-300">약점</div><div>${weakStr}</div></div>
+              <div><div class="text-[11px] text-slate-300">저항력</div><div>${resStr}</div></div>
+              <div><div class="text-[11px] text-slate-300">후퇴 비용</div><div>${'⭐'.repeat(def.retreat) || '0 (무료!)'}</div></div>
+            </div>
+          </div>
+        `;
+      } else {
+        const bgClass = def.category === 'energy'
+          ? (TYPE_META[def.energyType]?.bg || 'type-energy')
+          : (def.subType === 'item' ? 'type-item' : def.subType === 'supporter' ? 'type-supporter' : 'type-stadium');
+        const label = def.category === 'energy' ? '에너지 카드' : (def.subType === 'item' ? '트레이너스 · 아이템' : def.subType === 'supporter' ? '트레이너스 · 서포트 (턴당 1장)' : '트레이너스 · 스타디움');
+        html = `
+          <div class="rounded-3xl p-6 ${bgClass} text-white text-center shadow-inner">
+            <div class="inline-block px-3 py-1 rounded-full bg-black/45 text-sm font-black mb-3">${label}</div>
+            <div class="text-7xl my-3">${def.icon || '🃏'}</div>
+            <div class="text-2xl sm:text-3xl font-black mb-3">${def.name}</div>
+            <p class="text-base sm:text-lg bg-black/40 rounded-2xl p-4 leading-relaxed font-medium">${def.desc || ''}</p>
+          </div>
+        `;
+      }
+
+      document.getElementById('cardZoomContent').innerHTML = html;
+      document.getElementById('cardZoomModal').classList.remove('hidden');
+    }
+
+    function closeCardZoomModal() {
+      document.getElementById('cardZoomModal').classList.add('hidden');
+    }
+
+    // Global Long-Press (450ms) Gesture for iPad / Mobile Card Zoom
+    function initCardLongPressZoom() {
+      let lpTimer = null;
+      let startX = 0, startY = 0;
+
+      const cancelLp = () => {
+        if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
+      };
+
+      document.addEventListener('pointerdown', (e) => {
+        const cardEl = e.target.closest('[data-zoom-card]');
+        if (!cardEl || e.target.closest('.zoom-badge-btn')) return;
+        startX = e.clientX;
+        startY = e.clientY;
+        const cid = cardEl.getAttribute('data-zoom-card');
+        cancelLp();
+        lpTimer = setTimeout(() => {
+          lpTimer = null;
+          window._suppressNextCardClick = true;
+          SFX.click();
+          openCardZoomModal(cid);
+          setTimeout(() => { window._suppressNextCardClick = false; }, 400);
+        }, 450);
+      }, { passive: true });
+
+      document.addEventListener('pointermove', (e) => {
+        if (!lpTimer) return;
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 12) cancelLp();
+      }, { passive: true });
+
+      ['pointerup', 'pointercancel', 'scroll'].forEach(evt => {
+        document.addEventListener(evt, cancelLp, { passive: true });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (window._suppressNextCardClick) {
+          e.stopPropagation();
+          e.preventDefault();
+          window._suppressNextCardClick = false;
+        }
+      }, true);
+    }
 
     function openPicker(title, desc, items, allowCancel = true) {
       document.getElementById('pickerTitle').textContent = title;
@@ -3602,8 +3831,11 @@ asyncio.run(main())</textarea>
     }
 
     function saveCurrentDeck() {
-      const total = Object.values(editorDeck.cards).reduce((s, n) => s + n, 0);
+      const entries = Object.entries(editorDeck.cards);
+      const total = entries.reduce((s, [, n]) => s + n, 0);
+      const hasBasic = entries.some(([id]) => CARDS[id]?.category === 'pokemon' && CARDS[id]?.stage === 0);
       if (total !== 60) { showToast(`정확히 60장을 맞춰야 저장할 수 있습니다! (현재 ${total}장)`, true); return; }
+      if (!hasBasic) { showToast('덱에 기본 포켓몬이 최소 1장 이상 들어가야 합니다!', true); return; }
       editorDeck.name = document.getElementById('editorDeckName').value.trim() || '나만의 덱';
       const idx = customDecks.findIndex(d => d.id === editorDeck.id);
       if (idx >= 0) customDecks[idx] = { ...editorDeck };
@@ -3682,6 +3914,7 @@ asyncio.run(main())</textarea>
 
     window.onload = async () => {
       SFX.init();
+      initCardLongPressZoom();
       await loadCardsDatabase();
       initProfiles();
       renderLobbyDecks();
