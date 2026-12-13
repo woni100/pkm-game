@@ -1862,7 +1862,12 @@ asyncio.run(main())</textarea>
       }
     }
 
+    let peerGuestDeck = null;
+    let guestHandshakeTimer = null;
+
     function createP2PRoom() {
+      G = null;
+      peerGuestDeck = null;
       const code = String(Math.floor(1000 + Math.random() * 9000));
       currentRoomCode = code;
       const peerId = 'ptcg60-room-' + code;
@@ -1879,6 +1884,12 @@ asyncio.run(main())</textarea>
         myRole = 'host';
         saveSessionInfo();
         setupPeerHandlers(conn, false);
+        document.getElementById('p2pHostStatus').innerHTML = `
+          <div class="flex flex-col items-center gap-2 w-full">
+            <span class="text-emerald-300 font-bold">🟢 상대방 연결됨! 배틀을 시작하는 중...</span>
+            <button onclick="SFX.turnStart(); startHostMultiBattle()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-sm shadow">⚔️ 2인 배틀 시작하기!</button>
+          </div>
+        `;
         showToast('상대방이 연결되었습니다!');
       });
       peer.on('error', (err) => {
@@ -1887,9 +1898,19 @@ asyncio.run(main())</textarea>
       });
     }
 
+    function startHostMultiBattle() {
+      if (myRole !== 'host') return;
+      const hostDeck = getAllDecks().find(d => d.id === selectedMyDeckId) || SAMPLE_DECKS[0];
+      const gDeck = peerGuestDeck || SAMPLE_DECKS[1];
+      processedActionIds.clear();
+      initBattleState(hostDeck, gDeck, 'multi');
+      sendSanitizedSync({ name: 'draw' });
+    }
+
     function joinP2PRoom(overrideCode = null, isReconnect = false) {
       const code = overrideCode || document.getElementById('p2pCodeInput').value.trim();
       if (code.length !== 4) { showToast('4자리 숫자를 입력해 주세요.', true); return; }
+      if (!isReconnect) G = null;
       currentRoomCode = code;
       if (!isReconnect) document.getElementById('p2pGuestStatus').textContent = '⏳ 방에 연결하는 중...';
       if (peer) peer.destroy();
@@ -1911,24 +1932,50 @@ asyncio.run(main())</textarea>
     }
 
     function setupPeerHandlers(conn, isReconnect = false) {
-      conn.on('open', () => {
+      const onOpened = () => {
         lastPongAt = Date.now();
         updateConnBadge('connected');
         hideReconnectOverlay();
         startHeartbeat();
         if (myRole === 'guest') {
-          if (isReconnect || G) {
+          const stEl = document.getElementById('p2pGuestStatus');
+          if (stEl) stEl.textContent = '🟢 방에 연결됨! 호스트와 배틀을 준비하는 중...';
+          if (isReconnect && G) {
             conn.send({ type: 'REQ_SYNC' });
           } else {
-            const myDeck = getAllDecks().find(d => d.id === selectedMyDeckId) || SAMPLE_DECKS[0];
-            conn.send({ type: 'GUEST_READY', deck: myDeck });
+            const sendReady = () => {
+              if (G || !peerConn || !peerConn.open) {
+                if (guestHandshakeTimer) { clearInterval(guestHandshakeTimer); guestHandshakeTimer = null; }
+                return;
+              }
+              const myDeck = getAllDecks().find(d => d.id === selectedMyDeckId) || SAMPLE_DECKS[0];
+              conn.send({ type: 'GUEST_READY', deck: myDeck });
+            };
+            sendReady();
+            if (guestHandshakeTimer) clearInterval(guestHandshakeTimer);
+            let tries = 0;
+            guestHandshakeTimer = setInterval(() => {
+              tries++;
+              if (G || tries >= 5) {
+                clearInterval(guestHandshakeTimer);
+                guestHandshakeTimer = null;
+                return;
+              }
+              sendReady();
+            }, 1200);
           }
-        } else if (myRole === 'host' && G) {
-          sendSanitizedSync();
+        } else if (myRole === 'host') {
+          if (G) sendSanitizedSync();
+          else conn.send({ type: 'HOST_HELLO' });
         }
-      });
+      };
+
+      if (conn.open) onOpened();
+      else conn.on('open', onOpened);
+
       conn.on('data', (msg) => handleNetMessage(msg));
       conn.on('close', () => {
+        if (guestHandshakeTimer) { clearInterval(guestHandshakeTimer); guestHandshakeTimer = null; }
         updateConnBadge('disconnected');
         if (G && G.phase !== 'gameover') {
           showReconnectOverlay('상대방과의 연결이 끊어졌습니다. 재접속을 시도해 주세요.');
@@ -2066,13 +2113,22 @@ asyncio.run(main())</textarea>
         return;
       }
 
+      if (msg.type === 'HOST_HELLO' && myRole === 'guest' && !G) {
+        const myDeck = getAllDecks().find(d => d.id === selectedMyDeckId) || SAMPLE_DECKS[0];
+        sendNet({ type: 'GUEST_READY', deck: myDeck });
+        return;
+      }
+
       if (msg.type === 'GUEST_READY' && myRole === 'host') {
-        const hostDeck = getAllDecks().find(d => d.id === selectedMyDeckId) || SAMPLE_DECKS[0];
-        processedActionIds.clear();
-        initBattleState(hostDeck, msg.deck, 'multi');
-        sendSanitizedSync({ name: 'draw' });
-      } else if (msg.type === 'REQ_SYNC' && myRole === 'host' && G) {
-        sendSanitizedSync();
+        peerGuestDeck = msg.deck;
+        if (!G) {
+          startHostMultiBattle();
+        } else {
+          sendSanitizedSync();
+        }
+      } else if (msg.type === 'REQ_SYNC' && myRole === 'host') {
+        if (G) sendSanitizedSync();
+        else startHostMultiBattle();
       } else if (msg.type === 'ACTION' && myRole === 'host' && G) {
         if (processedActionIds.has(msg.actionId)) {
           sendSanitizedSync();
@@ -2081,6 +2137,7 @@ asyncio.run(main())</textarea>
         processedActionIds.add(msg.actionId);
         applyAuthoritativeAction(1, msg.actionType, msg.payload || {});
       } else if (msg.type === 'STATE_SYNC' && myRole === 'guest') {
+        if (guestHandshakeTimer) { clearInterval(guestHandshakeTimer); guestHandshakeTimer = null; }
         actionPending = false;
         if (G && msg.stateVersion && G.stateVersion && msg.stateVersion < G.stateVersion) return;
         G = msg.state;
@@ -3899,6 +3956,8 @@ asyncio.run(main())</textarea>
 
     function goHomeConfirm() {
       stopHeartbeat();
+      if (guestHandshakeTimer) { clearInterval(guestHandshakeTimer); guestHandshakeTimer = null; }
+      G = null;
       clearSessionInfo();
       hideReconnectOverlay();
       document.getElementById('waitingOverlay').classList.add('hidden');
@@ -3909,6 +3968,8 @@ asyncio.run(main())</textarea>
 
     function returnToLobby() {
       stopHeartbeat();
+      if (guestHandshakeTimer) { clearInterval(guestHandshakeTimer); guestHandshakeTimer = null; }
+      G = null;
       clearSessionInfo();
       hideReconnectOverlay();
       document.getElementById('waitingOverlay').classList.add('hidden');
