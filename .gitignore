@@ -1,0 +1,5 @@
+# N40L 사용자 저장 데이터 (실제 계정/도감/코인 JSON은 Git에 올리지 않음)
+data/
+__pycache__/
+*.pyc
+.DS_Store

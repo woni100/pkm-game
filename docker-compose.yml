@@ -1,0 +1,15 @@
+services:
+  pkm-game:
+    image: python:3.12-slim
+    container_name: pkm-game-60
+    working_dir: /app
+    command: python3 server.py
+    ports:
+      - "8090:8090"
+    volumes:
+      - .:/app
+      - ./data:/app/data
+    environment:
+      - PORT=8090
+      - TZ=Asia/Seoul
+    restart: unless-stopped

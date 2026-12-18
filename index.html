@@ -272,6 +272,7 @@
       </div>
     </div>
     <div class="flex items-center gap-1.5 sm:gap-2">
+      <span id="serverSyncBadge" class="hidden px-2 py-1 rounded-lg bg-emerald-950/90 border border-emerald-500/50 text-emerald-300 text-[11px] font-black" title="N40L 홈서버에 계정/도감이 자동 저장됩니다">💾 N40L</span>
       <button id="headerProfileBtn" onclick="SFX.click(); openProfileModal()" class="px-2.5 py-1.5 rounded-xl bg-indigo-900/80 hover:bg-indigo-800 border border-indigo-400/50 text-xs sm:text-sm font-black flex items-center gap-1.5 transition active:scale-95">
         <span id="headerProfileAvatar">👦</span>
         <span id="headerProfileName" class="text-white max-w-[64px] truncate">첫째</span>
@@ -1379,6 +1380,100 @@ asyncio.run(main())</textarea>
     const PACK_PRICE = 100;
 
     let profileStore = null;
+    let serverSyncEnabled = false;
+    let serverApiBase = '';
+
+    function normalizeProfileObject(prof, fallbackId) {
+      if (!prof.id) prof.id = fallbackId;
+      if (!prof.pin || !/^\d{4}$/.test(String(prof.pin))) prof.pin = '0000';
+      prof.collection = prof.collection || createStarterCollection();
+      prof.customDecks = prof.customDecks || [];
+      prof.stats = prof.stats || { wins: 0, losses: 0, packsOpened: 0 };
+      if (typeof prof.coins !== 'number') prof.coins = 200;
+      Object.values(CARDS).forEach(c => {
+        if (c.category === 'energy' && !c.isDouble && !prof.collection[c.id]) {
+          prof.collection[c.id] = 99;
+        }
+      });
+      return prof;
+    }
+
+    async function detectAndSyncServerProfiles() {
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 2000);
+        const res = await fetch(`${serverApiBase}/api/health`, { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(tid);
+        if (!res.ok) return false;
+        const info = await res.json();
+        if (!info || !info.ok) return false;
+
+        serverSyncEnabled = true;
+        const badge = document.getElementById('serverSyncBadge');
+        if (badge) badge.classList.remove('hidden');
+
+        await syncProfilesFromServer(true);
+        return true;
+      } catch (e) {
+        serverSyncEnabled = false;
+        return false;
+      }
+    }
+
+    async function syncProfilesFromServer(pushLocalIfEmpty = false) {
+      if (!serverSyncEnabled) return;
+      try {
+        const res = await fetch(`${serverApiBase}/api/profiles`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const remoteProfiles = (data && data.store && data.store.profiles) ? data.store.profiles : {};
+        const remoteIds = Object.keys(remoteProfiles);
+
+        if (remoteIds.length === 0 && pushLocalIfEmpty && profileStore && profileStore.profiles) {
+          // 최초 N40L 서버 연결 시 로컬 계정을 서버에 초기 업로드
+          await fetch(`${serverApiBase}/api/profiles/import`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ profiles: profileStore.profiles, replace: false })
+          });
+          return;
+        }
+
+        if (remoteIds.length > 0) {
+          const merged = {};
+          remoteIds.forEach(pid => {
+            merged[pid] = normalizeProfileObject(remoteProfiles[pid], pid);
+          });
+          profileStore.profiles = merged;
+          if (!profileStore.profiles[profileStore.activeId]) {
+            profileStore.activeId = remoteIds[0];
+          }
+          try {
+            localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profileStore));
+          } catch (e) {}
+          syncActiveProfileToApp();
+          renderLobbyDecks();
+          if (!document.getElementById('profileModal')?.classList.contains('hidden')) {
+            renderProfileModal();
+          }
+        }
+      } catch (e) {
+        console.warn('N40L 프로필 동기화 실패:', e);
+      }
+    }
+
+    async function pushSingleProfileToServer(prof) {
+      if (!serverSyncEnabled || !prof || !prof.id) return;
+      try {
+        await fetch(`${serverApiBase}/api/profile`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ profile: prof })
+        });
+      } catch (e) {
+        console.warn('N40L 프로필 저장 실패:', e);
+      }
+    }
 
     function createStarterCollection() {
       const col = {};
@@ -1461,11 +1556,16 @@ asyncio.run(main())</textarea>
       return profileStore.profiles[profileStore.activeId] || profileStore.profiles.p1;
     }
 
-    function saveProfileStore() {
+    function saveProfileStore(syncProfileId = null) {
       try {
         localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profileStore));
       } catch (e) {}
       updateHeaderProfileUI();
+      if (serverSyncEnabled && profileStore && profileStore.profiles) {
+        const targetId = syncProfileId || profileStore.activeId;
+        const targetProf = profileStore.profiles[targetId];
+        if (targetProf) pushSingleProfileToServer(targetProf);
+      }
     }
 
     function syncActiveProfileToApp() {
@@ -1600,6 +1700,7 @@ asyncio.run(main())</textarea>
     function openProfileModal() {
       renderProfileModal();
       document.getElementById('profileModal').classList.remove('hidden');
+      if (serverSyncEnabled) syncProfilesFromServer(false);
     }
 
     function closeProfileModal() {
@@ -1685,6 +1786,13 @@ asyncio.run(main())</textarea>
           }
           profileStore = parsed;
           saveProfileStore();
+          if (serverSyncEnabled && profileStore.profiles) {
+            fetch(`${serverApiBase}/api/profiles/import`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ profiles: profileStore.profiles, replace: true })
+            }).catch(() => {});
+          }
           syncActiveProfileToApp();
           renderProfileModal();
           renderLobbyDecks();
@@ -4287,6 +4395,7 @@ asyncio.run(main())</textarea>
       await loadCardsDatabase();
       loadCardStyle();
       initProfiles();
+      await detectAndSyncServerProfiles();
       renderLobbyDecks();
       setRuleDifficulty('easy');
       setCpuLevel('easy');
