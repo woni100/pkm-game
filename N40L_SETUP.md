@@ -24,11 +24,15 @@ docker compose up -d
 - 상태 확인: `docker logs -f pkm-game-60`
 - 중지: `docker compose down`
 
-### 방법 B. Python 3로 직접 실행 (외부 패키지 설치 불필요)
+### 방법 B. Python 3로 부팅 시 자동 실행 등록 (Docker 없이 systemd 사용)
 ```bash
-python3 server.py
+chmod +x scripts/install_systemd.sh
+./scripts/install_systemd.sh
 ```
-(백그라운드 실행: `nohup python3 server.py > pkm.log 2>&1 &`)
+- N40L을 껐다 켤 때마다 자동으로 `server.py`가 실행됩니다 (`Restart=always`).
+- 상태 확인: `sudo systemctl status pkm-game`
+- 로그 확인: `journalctl -u pkm-game -f`
+- (수동 일회성 실행만 원할 경우: `python3 server.py`)
 
 ---
 
